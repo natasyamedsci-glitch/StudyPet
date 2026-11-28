@@ -75,6 +75,13 @@ const PET_SPECIES_DATA = {
   }
 };
 
+// Progressive EXP curve formula per Guide v2 Section 23:
+// expToNextLevel(level) = 100 + 20 * (level - 1) + 5 * (level - 1) ** 2
+function expToNextLevel(level) {
+  const lvl = Math.max(1, parseInt(level || 1, 10));
+  return 100 + 20 * (lvl - 1) + 5 * Math.pow(lvl - 1, 2);
+}
+
 // Evolution level milestones shared by all companions
 const PET_EVOLUTION_LEVELS = [
   { stage: 'egg', level: 1, minLevel: 1 },
@@ -84,6 +91,131 @@ const PET_EVOLUTION_LEVELS = [
   { stage: 'adult', level: 10, minLevel: 10 },
   { stage: 'mythical', level: 15, minLevel: 15 }
 ];
+
+// Companion Skills definitions per Guide Addendum Section 18
+const COMPANION_SKILLS = {
+  aconite_cat: [
+    {
+      id: 'cozy_focus',
+      name: 'Cozy Focus',
+      type: 'passive',
+      unlockLevel: 1,
+      icon: '☕',
+      desc: 'Infuses study sessions with a calm aura. Grants +10% Focus EXP.',
+      effectText: 'Passive: +10% Study EXP'
+    },
+    {
+      id: 'tea_time',
+      name: 'Tea Time',
+      type: 'active',
+      unlockLevel: 3,
+      icon: '🍵',
+      cooldownMin: 10,
+      desc: 'Take a mindful lo-fi tea break with your kitty. Restores 25 Energy and +15 Joy.',
+      effectText: 'Active: Restores 25 Energy & 15 Happiness'
+    },
+    {
+      id: 'purrfect_concentration',
+      name: 'Purrfect Concentration',
+      type: 'passive',
+      unlockLevel: 6,
+      icon: '🎧',
+      desc: 'Deep cat purrs dissolve distractions. Earns +2 bonus coins on completed focus sessions.',
+      effectText: 'Passive: +2 Coins per Focus Session'
+    }
+  ],
+  florapup: [
+    {
+      id: 'growth_bloom',
+      name: 'Growth Bloom',
+      type: 'passive',
+      unlockLevel: 1,
+      icon: '🌱',
+      desc: 'Nurtures your academic habits. Grants +2 bonus coins on every completed planner task.',
+      effectText: 'Passive: +2 Coins per Completed Task'
+    },
+    {
+      id: 'nature_memory',
+      name: 'Nature\'s Memory',
+      type: 'active',
+      unlockLevel: 3,
+      icon: '🍀',
+      cooldownMin: 10,
+      desc: 'Sprouts a gentle review reminder for upcoming deadlines and restores 20 Energy.',
+      effectText: 'Active: Deadline Reminder & +20 Energy'
+    },
+    {
+      id: 'garden_guardian',
+      name: 'Garden Guardian',
+      type: 'passive',
+      unlockLevel: 6,
+      icon: '🌳',
+      desc: 'Ancient flora protects your study rhythm. Grants +15% streak experience rewards.',
+      effectText: 'Passive: +15% Streak EXP Boost'
+    }
+  ],
+  lunafox: [
+    {
+      id: 'dreamlight',
+      name: 'Dreamlight',
+      type: 'passive',
+      unlockLevel: 1,
+      icon: '✨',
+      desc: 'Bathes your study room in tranquil starlight. Grants +10% Focus EXP.',
+      effectText: 'Passive: +10% Focus EXP'
+    },
+    {
+      id: 'moonlit_memory',
+      name: 'Moonlit Memory',
+      type: 'active',
+      unlockLevel: 3,
+      icon: '🌙',
+      cooldownMin: 10,
+      desc: 'Channels lunar clarity to focus your mind. Restores 25 Energy and clears study fatigue.',
+      effectText: 'Active: Restores 25 Energy & 15 Happiness'
+    },
+    {
+      id: 'starlight_inspiration',
+      name: 'Starlight Inspiration',
+      type: 'active',
+      unlockLevel: 6,
+      icon: '🌌',
+      cooldownMin: 10,
+      desc: 'Celestial stars whisper a reflective journal inspiration prompt for Future Me.',
+      effectText: 'Active: Reflection Prompt & Inspiration'
+    }
+  ],
+  pyrolux: [
+    {
+      id: 'ember_spark',
+      name: 'Ember Spark',
+      type: 'passive',
+      unlockLevel: 1,
+      icon: '🔥',
+      desc: 'Ignites passion for problem solving. Grants +10% Task EXP.',
+      effectText: 'Passive: +10% Task EXP'
+    },
+    {
+      id: 'hearth_warmth',
+      name: 'Hearth Warmth',
+      type: 'active',
+      unlockLevel: 3,
+      icon: '🪵',
+      cooldownMin: 10,
+      desc: 'Cozy hearth fire rekindles energy. Restores 25 Energy.',
+      effectText: 'Active: Restores 25 Energy'
+    },
+    {
+      id: 'phoenix_courage',
+      name: 'Phoenix Courage',
+      type: 'passive',
+      unlockLevel: 6,
+      icon: '🐉',
+      desc: 'dispels academic anxiety and grants +2 bonus coins per study session.',
+      effectText: 'Passive: +2 Coins per Study Session'
+    }
+  ]
+};
 
 // Companion personality quotes
 const COMPANION_QUOTES = {
@@ -318,6 +450,160 @@ class PetManager {
     return 'mythical';
   }
 
+  // Progressive EXP requirements per Section 23
+  getExpNeeded(level = (this.pet && this.pet.level) || 1) {
+    return expToNextLevel(level);
+  }
+
+  getRemainingExp() {
+    const needed = this.getExpNeeded((this.pet && this.pet.level) || 1);
+    const current = (this.pet && this.pet.exp) || 0;
+    return Math.max(0, needed - current);
+  }
+
+  getNextMilestone() {
+    const currentLvl = (this.pet && this.pet.level) || 1;
+    const isHatched = (this.pet && this.pet.isHatched);
+    if (!isHatched) {
+      return { stage: 'baby', name: 'Baby (Hatching)', level: 2 };
+    }
+    const milestones = [
+      { stage: 'young', name: 'Young Form', level: 3 },
+      { stage: 'teen', name: 'Teen Form', level: 6 },
+      { stage: 'adult', name: 'Adult Form', level: 10 },
+      { stage: 'mythical', name: 'Mythical Form', level: 15 }
+    ];
+    for (const m of milestones) {
+      if (currentLvl < m.level) {
+        return m;
+      }
+    }
+    return { stage: 'mythical', name: 'Max Evolution Reached', level: 15 };
+  }
+
+  // Fullness meter: 100% = Full, 0% = Starving (stored as hunger 0-100 where 0 is full)
+  getFullness() {
+    const hunger = Math.max(0, Math.min(100, (this.pet && this.pet.hunger) !== undefined ? this.pet.hunger : 0));
+    return 100 - hunger;
+  }
+
+  // Derived mood based on core meters
+  getDerivedMood() {
+    if (!this.pet) return 'Content';
+    const happiness = this.pet.happiness !== undefined ? this.pet.happiness : 100;
+    const energy = this.pet.energy !== undefined ? this.pet.energy : 100;
+    const hunger = this.pet.hunger !== undefined ? this.pet.hunger : 0;
+    const cleanliness = this.pet.cleanliness !== undefined ? this.pet.cleanliness : 100;
+
+    if (hunger >= 75) return 'Hungry';
+    if (energy <= 20) return 'Sleepy';
+    if (cleanliness <= 25) return 'Needs a Bath';
+    if (happiness <= 30) return 'Sad';
+    if (happiness >= 80 && energy >= 60) return 'Delighted';
+    if (happiness >= 60) return 'Cozy';
+    return 'Content';
+  }
+
+  // Fair offline decay capped at 8 hours maximum per Section 18
+  applyNeedsDecay() {
+    if (!this.pet) return;
+    const now = Date.now();
+    const lastCheck = this.pet.lastDecayCheck || now;
+    this.pet.lastDecayCheck = now;
+
+    // Elapsed hours capped between 0 and 8 hours (prevents unfair offline penalties)
+    const elapsedHours = Math.min(8, Math.max(0, (now - lastCheck) / (1000 * 60 * 60)));
+    if (elapsedHours < 0.1) return; // Ignore sub-6-minute jitters
+
+    // Modest decay: ~3 hunger per hour, ~2 happiness/cleanliness per hour
+    this.pet.hunger = Math.min(100, Math.max(0, Math.round((this.pet.hunger || 0) + (elapsedHours * 3.5))));
+    this.pet.happiness = Math.min(100, Math.max(15, Math.round((this.pet.happiness || 100) - (elapsedHours * 2.0))));
+    this.pet.cleanliness = Math.min(100, Math.max(15, Math.round((this.pet.cleanliness || 100) - (elapsedHours * 2.0))));
+    this.pet.energy = Math.min(100, Math.max(10, Math.round((this.pet.energy || 100) - (elapsedHours * 2.5))));
+
+    // Ensure bond exists
+    if (this.pet.bond === undefined) this.pet.bond = 25;
+    this.pet.mood = this.getDerivedMood();
+    this.store.saveState();
+  }
+
+  // Pet skills summary per Section 18
+  getSkills(species = this.speciesId) {
+    const list = COMPANION_SKILLS[species] || COMPANION_SKILLS.aconite_cat;
+    const curLevel = (this.pet && this.pet.level) || 1;
+    const now = Date.now();
+
+    return list.map(skill => {
+      const isUnlocked = curLevel >= skill.unlockLevel;
+      const lastUsed = (this.pet.skillCooldowns && this.pet.skillCooldowns[skill.id]) || 0;
+      const cooldownMs = (skill.cooldownMin || 10) * 60 * 1000;
+      const remainingMs = Math.max(0, (lastUsed + cooldownMs) - now);
+      const isReady = isUnlocked && (remainingMs === 0);
+
+      return {
+        ...skill,
+        isUnlocked,
+        isReady,
+        remainingSec: Math.ceil(remainingMs / 1000),
+        status: !isUnlocked ? 'Locked' : (remainingMs > 0 ? 'On Cooldown' : 'Ready')
+      };
+    });
+  }
+
+  useSkill(skillId) {
+    const skills = this.getSkills();
+    const skill = skills.find(s => s.id === skillId);
+    if (!skill) return;
+
+    if (!skill.isUnlocked) {
+      if (window.app) window.app.showToast('Skill Locked 🔒', `Unlocks at Pet Level ${skill.unlockLevel}!`, 'default');
+      return { success: false, reason: 'locked' };
+    }
+    if (!skill.isReady) {
+      const mins = Math.ceil(skill.remainingSec / 60);
+      if (window.app) window.app.showToast('Skill on Cooldown ⏳', `Ready in ~${mins} minute(s).`, 'default');
+      return { success: false, reason: 'cooldown' };
+    }
+
+    if (!this.pet.skillCooldowns) this.pet.skillCooldowns = {};
+    this.pet.skillCooldowns[skillId] = Date.now();
+
+    // Skill Effects execution
+    if (skillId === 'tea_time') {
+      this.pet.energy = Math.min(100, (this.pet.energy || 80) + 25);
+      this.pet.happiness = Math.min(100, (this.pet.happiness || 80) + 15);
+      this.pet.bond = Math.min(100, (this.pet.bond || 20) + 3);
+      this.sayRandomQuote('feed');
+      if (window.app) window.app.showToast('Tea Time Activated 🍵', 'Restored 25 Energy and 15 Happiness. Cozy focus resumed!', 'achievement');
+    } else if (skillId === 'nature_memory') {
+      this.pet.energy = Math.min(100, (this.pet.energy || 80) + 20);
+      this.pet.happiness = Math.min(100, (this.pet.happiness || 80) + 15);
+      this.pet.bond = Math.min(100, (this.pet.bond || 20) + 3);
+      this.sayRandomQuote('idle');
+      if (window.app) window.app.showToast('Nature\'s Memory 🍀', 'Florapup reminded you of your upcoming study deadlines! Restored 20 Energy.', 'achievement');
+    } else if (skillId === 'moonlit_memory') {
+      this.pet.energy = Math.min(100, (this.pet.energy || 80) + 25);
+      this.pet.happiness = Math.min(100, (this.pet.happiness || 80) + 15);
+      this.pet.bond = Math.min(100, (this.pet.bond || 20) + 3);
+      this.sayRandomQuote('study_start');
+      if (window.app) window.app.showToast('Moonlit Memory 🌙', 'Lunar clarity clears away mental fatigue! Restored 25 Energy.', 'achievement');
+    } else if (skillId === 'starlight_inspiration') {
+      this.pet.happiness = Math.min(100, (this.pet.happiness || 80) + 20);
+      this.pet.bond = Math.min(100, (this.pet.bond || 20) + 4);
+      this.sayRandomQuote('idle');
+      if (window.app) window.app.showToast('Starlight Inspiration ✨', 'The stars whispered a thought. Log a reflection in Future Me!', 'achievement');
+    } else if (skillId === 'hearth_warmth') {
+      this.pet.energy = Math.min(100, (this.pet.energy || 80) + 25);
+      this.pet.bond = Math.min(100, (this.pet.bond || 20) + 3);
+      if (window.app) window.app.showToast('Hearth Warmth 🔥', 'Campfire warmth dispels fatigue! Restored 25 Energy.', 'achievement');
+    }
+
+    if (window.soundEngine) window.soundEngine.playSparkle();
+    this.store.saveState();
+    if (window.app) window.app.renderAll();
+    return { success: true, skill };
+  }
+
   // ==========================================================================
   // MAIN-SCREEN & PROFILE RENDERING DISPATCHER
   // Dispatches dynamically by (speciesId, stage, equippedItems)
@@ -403,11 +689,14 @@ class PetManager {
     }
   }
 
+  // Hatching Modal per Section 27: Celebration Popup ONLY (NO auto-rename prompt)
   showHatchingModal() {
     const modal = document.getElementById('hatching-modal');
     if (!modal) return;
 
     const babyForm = this.speciesData.stages.baby;
+    const quotes = (COMPANION_QUOTES[this.speciesId] && COMPANION_QUOTES[this.speciesId].hatch) || COMPANION_QUOTES.aconite_cat.hatch;
+    const hatchQuote = quotes[Math.floor(Math.random() * quotes.length)];
 
     modal.innerHTML = `
       <div class="modal-card" style="text-align: center; max-width: 480px; border: 3px solid #8B5CF6;">
@@ -422,36 +711,21 @@ class PetManager {
         </div>
 
         <div style="font-weight: 800; font-size: 1.3rem; color: #8B5CF6;">${babyForm.name}</div>
-        <p style="font-size: 0.88rem; color: var(--color-dark-text); margin: 8px 0 20px 0; line-height: 1.5;">
+        <p style="font-size: 0.88rem; color: var(--color-dark-text); margin: 8px 0 16px 0; line-height: 1.5;">
           ${babyForm.desc}
         </p>
 
-        <!-- Pet Nickname Prompt -->
-        <div style="background: var(--color-warm-cream-alt); padding: 14px; border-radius: var(--radius-md); text-align: left; margin-bottom: 20px;">
-          <label style="font-weight: 700; font-size: 0.85rem; color: var(--color-forest-dark);">
-            Companion Nickname:
-          </label>
-          <div style="display: flex; gap: 8px; margin-top: 6px;">
-            <input type="text" id="hatch-rename-input" value="${this.pet.name || this.speciesDisplayName}" style="flex: 1;">
-            <button class="btn btn-primary btn-sm" onclick="window.petManager.handleHatchRename()">Save Name</button>
-          </div>
+        <div style="background: var(--color-warm-cream-alt); border-left: 4px solid #8B5CF6; padding: 12px 16px; border-radius: 4px; font-style: italic; color: #4C1D95; margin-bottom: 22px; font-size: 0.92rem;">
+          "${hatchQuote}"
         </div>
 
-        <button class="btn btn-gold btn-lg" style="width: 100%;" onclick="document.getElementById('hatching-modal').classList.remove('active'); window.petManager.sayRandomQuote('hatch');">
-          Welcome to the World! 🌟
+        <button class="btn btn-gold btn-lg" style="width: 100%; font-size: 1.05rem;" onclick="document.getElementById('hatching-modal').classList.remove('active'); window.petManager.sayRandomQuote('hatch');">
+          Welcome ${this.pet.name || this.speciesDisplayName} to the World! 🌟
         </button>
       </div>
     `;
 
     modal.classList.add('active');
-  }
-
-  handleHatchRename() {
-    const input = document.getElementById('hatch-rename-input');
-    if (input && input.value.trim()) {
-      this.renamePet(input.value.trim());
-      if (window.app) window.app.showToast('Renamed!', `Companion is now named "${this.pet.name}"`, 'default');
-    }
   }
 
   // ==========================================================================
@@ -461,14 +735,14 @@ class PetManager {
     let p = this.pet;
     p.exp = (p.exp || 0) + expGained;
 
-    let expNeeded = p.level * 60 + 50;
+    let expNeeded = expToNextLevel(p.level);
     let didLevelUp = false;
 
     while (p.exp >= expNeeded) {
       p.exp -= expNeeded;
       p.level += 1;
       didLevelUp = true;
-      expNeeded = p.level * 60 + 50;
+      expNeeded = expToNextLevel(p.level);
     }
 
     p.maxExp = expNeeded;
@@ -609,66 +883,88 @@ class PetManager {
   // ==========================================================================
   // PET INTERACTIVITY (Petting, Feeding, Playing, Cleaning, Sleeping)
   // ==========================================================================
+  // Render the updated pet first, then apply visual feedback
+  playPetFeedback(animClass, emoji, quoteContext) {
+    if (window.app) window.app.renderAll();
+
+    requestAnimationFrame(() => {
+      if (emoji) this.showFloatingEffect(emoji);
+      if (animClass) this.triggerAnimation(animClass);
+      if (quoteContext) this.sayRandomQuote(quoteContext);
+    });
+  }
+
   petCreature() {
     this.pet.happiness = Math.min(100, (this.pet.happiness || 80) + 8);
+    this.pet.bond = Math.min(100, (this.pet.bond !== undefined ? this.pet.bond : 20) + 2);
     this.pet.totalInteractions = (this.pet.totalInteractions || 0) + 1;
+    this.pet.mood = this.getDerivedMood();
     this.store.saveState();
 
     if (window.soundEngine) window.soundEngine.playPetChirp();
-    this.showFloatingEffect('❤️');
-    this.triggerAnimation('bounce');
-    this.sayRandomQuote('pet');
+
+    this.playPetFeedback('bounce', '❤️', 'pet');
   }
 
   feedPet(foodItem) {
     this.isDrinking = true;
+
     setTimeout(() => {
       this.isDrinking = false;
       if (window.app) window.app.renderAll();
     }, 1200);
 
-    this.pet.hunger = Math.max(0, (this.pet.hunger || 20) - 25);
-    this.pet.happiness = Math.min(100, (this.pet.happiness || 80) + 6);
-    this.pet.energy = Math.min(100, (this.pet.energy || 80) + 10);
+    const hungerReduce = (foodItem && foodItem.hungerRestore) || 30;
+    const energyGain = (foodItem && foodItem.energyRestore) || 15;
+    const joyGain = (foodItem && foodItem.joyRestore) || 8;
+
+    this.pet.hunger = Math.max(0, (this.pet.hunger || 0) - hungerReduce);
+    this.pet.happiness = Math.min(100, (this.pet.happiness || 80) + joyGain);
+    this.pet.energy = Math.min(100, (this.pet.energy || 80) + energyGain);
+    this.pet.bond = Math.min(100, (this.pet.bond !== undefined ? this.pet.bond : 20) + 2);
     this.pet.totalInteractions = (this.pet.totalInteractions || 0) + 1;
+    this.pet.mood = this.getDerivedMood();
     this.store.saveState();
 
     if (window.soundEngine) window.soundEngine.playSparkle();
-    this.showFloatingEffect('☕');
-    this.triggerAnimation('bounce');
-    this.sayRandomQuote('feed');
+
+    this.playPetFeedback('bounce', '☕', 'feed');
   }
 
   playWithPet() {
     this.pet.energy = Math.max(0, (this.pet.energy || 80) - 10);
-    this.pet.happiness = 100;
+    this.pet.happiness = Math.min(100, (this.pet.happiness || 80) + 15);
+    this.pet.bond = Math.min(100, (this.pet.bond !== undefined ? this.pet.bond : 20) + 3);
     this.pet.totalInteractions = (this.pet.totalInteractions || 0) + 1;
+    this.pet.mood = this.getDerivedMood();
     this.store.saveState();
 
     if (window.soundEngine) window.soundEngine.playCoin();
-    this.showFloatingEffect('✨');
-    this.triggerAnimation('wiggle');
-    this.sayRandomQuote('play');
+
+    this.playPetFeedback('wiggle', '✨', 'play');
   }
 
   cleanPet() {
     this.pet.cleanliness = 100;
-    this.pet.happiness = Math.min(100, (this.pet.happiness || 80) + 5);
+    this.pet.happiness = Math.min(100, (this.pet.happiness || 80) + 8);
+    this.pet.bond = Math.min(100, (this.pet.bond !== undefined ? this.pet.bond : 20) + 2);
     this.pet.totalInteractions = (this.pet.totalInteractions || 0) + 1;
+    this.pet.mood = this.getDerivedMood();
     this.store.saveState();
 
     if (window.soundEngine) window.soundEngine.playSparkle();
-    this.showFloatingEffect('🫧');
-    this.sayRandomQuote('clean');
+
+    this.playPetFeedback('wiggle', '🫧', 'clean');
   }
 
   sleepPet() {
     this.pet.energy = 100;
+    this.pet.mood = this.getDerivedMood();
     this.store.saveState();
 
     if (window.soundEngine) window.soundEngine.playGong();
-    this.showFloatingEffect('💤');
-    this.sayRandomQuote('sleep');
+
+    this.playPetFeedback('spin', '💤', 'sleep');
   }
 
   // ==========================================================================
@@ -745,9 +1041,21 @@ class PetManager {
   triggerAnimation(animClass) {
     const el = document.getElementById('pet-creature-wrapper');
     if (!el) return;
-    el.classList.remove('bounce', 'wiggle');
-    void el.offsetWidth;
+
+    // Remove all anim classes and force reflow so the browser treats the next
+    // add as a fresh animation even if the same class is applied again.
+    el.classList.remove('bounce', 'wiggle', 'spin');
+    void el.offsetWidth; // reflow — restarts the animation timeline
+
     el.classList.add(animClass);
+
+    // Auto-remove once the animation finishes so the next interaction
+    // can apply it again cleanly (no stale class left on the element).
+    const cleanup = () => {
+      el.classList.remove(animClass);
+      el.removeEventListener('animationend', cleanup);
+    };
+    el.addEventListener('animationend', cleanup);
   }
 }
 

@@ -24,6 +24,24 @@ class StudyTimer {
   }
 
   setupVisibilityDetection() {
+    const handleSync = () => {
+      if (this.state === 'running' && this.startTime) {
+        const now = Date.now();
+        this.elapsedSeconds = Math.floor((now - this.startTime) / 1000);
+        if (this.mode !== 'stopwatch') {
+          this.remainingSeconds = Math.max(0, this.targetSeconds - this.elapsedSeconds);
+          this.updateDisplay();
+          if (this.remainingSeconds <= 0) {
+            this.completeSession();
+            return;
+          }
+        } else {
+          this.remainingSeconds = this.elapsedSeconds;
+          this.updateDisplay();
+        }
+      }
+    };
+
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && this.state === 'running') {
         this.interruptions++;
@@ -35,8 +53,21 @@ class StudyTimer {
         if (this.store.state.user.strictMode && window.soundEngine) {
           window.soundEngine.playGong();
         }
+      } else if (!document.hidden) {
+        handleSync();
       }
     });
+
+    window.addEventListener('focus', handleSync);
+  }
+
+  setCustomMinutes(customMin) {
+    const mins = Math.max(10, Math.min(180, parseInt(customMin || 30, 10)));
+    this.customMinutes = mins;
+    this.targetSeconds = mins * 60;
+    this.remainingSeconds = this.targetSeconds;
+    this.elapsedSeconds = 0;
+    this.updateDisplay();
   }
 
   setMode(newMode) {
@@ -53,7 +84,8 @@ class StudyTimer {
     } else if (newMode === 'extended') {
       this.targetSeconds = (this.store.state.user.extendedStudyMin || 50) * 60;
     } else if (newMode === 'custom') {
-      const customMin = parseInt(document.getElementById('custom-min-input')?.value || 30, 10);
+      const inputVal = document.getElementById('custom-min-input')?.value;
+      const customMin = Math.max(10, Math.min(180, parseInt(inputVal || 30, 10)));
       this.targetSeconds = customMin * 60;
     } else if (newMode === 'stopwatch') {
       this.targetSeconds = 0;
@@ -153,6 +185,7 @@ class StudyTimer {
 
   updateDisplay() {
     const digitsEl = document.getElementById('timer-digits');
+    const lockDigitsEl = document.getElementById('lock-timer-digits');
     const ringEl = document.getElementById('timer-progress-circle');
 
     let total = this.mode === 'stopwatch' ? this.elapsedSeconds : this.remainingSeconds;
@@ -161,6 +194,8 @@ class StudyTimer {
     const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 
     if (digitsEl) digitsEl.textContent = formatted;
+    // Keep Deep Lock overlay digits synchronized on every tick per Section 22
+    if (lockDigitsEl) lockDigitsEl.textContent = formatted;
 
     // Browser title sync
     document.title = this.state === 'running' ? `(${formatted}) STUDYPET Focus` : 'STUDYPET — Grow Your Pet, Grow Yourself';
@@ -185,29 +220,43 @@ class StudyTimer {
 
     const durationMin = Math.max(1, Math.round(this.elapsedSeconds / 60));
 
-    // Economy Calculations
+    // Economy Calculations per Guide Addendum Section 22:
+    // Pomodoro (25m): 12 coins
+    // Extended (50m): 30 coins
+    // Custom: 1 coin per 5 completed minutes, maximum 20 coins
     let expEarned = 0;
     let coinsEarned = 0;
 
     if (this.mode === 'pomodoro') {
       expEarned = 25;
-      coinsEarned = 10;
+      coinsEarned = 12;
     } else if (this.mode === 'extended') {
       expEarned = 50;
-      coinsEarned = 22;
+      coinsEarned = 30;
     } else {
-      // Pro-rated ~ 1 EXP per minute, ~ 0.45 coins per minute
-      expEarned = Math.round(durationMin * 1);
-      coinsEarned = Math.max(1, Math.round(durationMin * 0.45));
+      expEarned = Math.round(durationMin * 1.0);
+      coinsEarned = Math.min(20, Math.floor(durationMin / 5));
+      if (coinsEarned < 1 && durationMin >= 3) coinsEarned = 1;
     }
 
-    // Interruption penalty safeguard (doesn't hurt, but awards perfect focus bonus)
+    // Flawless focus bonus (0 interruptions on sessions 25m+)
     if (this.interruptions === 0 && durationMin >= 25) {
       expEarned += 5;
       coinsEarned += 3;
     }
 
-    // Save session in data store
+    // Companion Passive Skill Bonuses
+    if (window.petManager) {
+      const sp = window.petManager.speciesId;
+      if (sp === 'aconite_cat') {
+        expEarned = Math.round(expEarned * 1.1); // Cozy Focus (+10% EXP)
+        if (window.petManager.pet.level >= 6) coinsEarned += 2; // Purrfect Concentration (+2 Coins)
+      } else if (sp === 'lunafox') {
+        expEarned = Math.round(expEarned * 1.1); // Dreamlight (+10% Focus EXP)
+      }
+    }
+
+    // Unique session ID and one-time reward tracking per Section 22
     const sessionObj = {
       id: 'sess_' + Date.now(),
       subject: this.selectedSubject,
@@ -216,7 +265,9 @@ class StudyTimer {
       mode: this.mode,
       exp: expEarned,
       coins: coinsEarned,
-      interruptions: this.interruptions
+      interruptions: this.interruptions,
+      rewardClaimed: true,
+      completedAt: new Date().toISOString()
     };
 
     this.store.state.sessions.unshift(sessionObj);
@@ -232,10 +283,16 @@ class StudyTimer {
       }
     }
 
-    // Add rewards to wallet & pet
+    // Add rewards to wallet & pet (exactly once)
     this.store.addRewards(expEarned, coinsEarned, `Focus Session: ${this.selectedSubject} (${durationMin}m)`);
     if (window.petManager) {
       window.petManager.completeFocusSession(expEarned);
+    }
+
+    // Close Deep Lock overlay if active
+    const lockOverlay = document.getElementById('focus-lock-overlay');
+    if (lockOverlay && lockOverlay.classList.contains('active')) {
+      this.toggleFocusLock();
     }
 
     // Show completion modal

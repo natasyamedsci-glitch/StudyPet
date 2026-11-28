@@ -130,26 +130,47 @@ class TaskManager {
     const task = this.tasks.find(t => t.id === taskId);
     if (!task) return;
 
+    // Idempotent and race-safe per Section 21
     if (task.status === 'completed') {
       task.status = 'in-progress';
+      task.reopenedAt = new Date().toISOString();
       task.timeline.push({ text: 'Task reopened', time: 'Just now' });
       this.store.saveState();
-    } else {
-      task.status = 'completed';
-      // Mark all subtasks complete too
-      if (task.subtasks) {
-        task.subtasks.forEach(st => st.completed = true);
+      if (window.app) window.app.renderAll();
+      return;
+    }
+
+    // Mark completed immediately
+    task.status = 'completed';
+    task.completedAt = new Date().toISOString();
+
+    // Mark all subtasks complete too
+    if (task.subtasks) {
+      task.subtasks.forEach(st => st.completed = true);
+    }
+
+    // One-time idempotent reward check: persistent rewardClaimed flag
+    if (!task.rewardClaimed) {
+      task.rewardClaimed = true;
+      task.completionRewardClaimedAt = task.completedAt;
+
+      const expReward = 40;
+      let coinReward = 25;
+
+      // Florapup passive skill bonus: Growth Bloom (+2 bonus coins per completed task)
+      if (window.petManager && window.petManager.speciesId === 'florapup') {
+        coinReward += 2;
       }
-      task.timeline.push({ text: 'Task completed! (+40 EXP, +25 Coins)', time: 'Just now' });
+
+      if (!task.timeline) task.timeline = [];
+      task.timeline.push({ text: `Task completed! (+${expReward} EXP, +${coinReward} Coins)`, time: 'Just now' });
 
       // Academic Reward
-      const expReward = 40;
-      const coinReward = 25;
       this.store.addRewards(expReward, coinReward, `Completed Task: ${task.title}`);
       if (window.petManager) window.petManager.processExpGain(expReward);
 
       this.store.state.user.todayCompletedTasks = (this.store.state.user.todayCompletedTasks || 0) + 1;
-      this.store.saveState();
+      this.store.saveStateImmediate();
 
       if (window.soundEngine) {
         window.soundEngine.playCoin();
@@ -158,6 +179,12 @@ class TaskManager {
 
       if (window.app) {
         window.app.showToast('Task Master! 🎉', `Completed "${task.title}" (+${expReward} EXP, +${coinReward} 🪙)`, 'coin');
+      }
+    } else {
+      task.timeline.push({ text: 'Task marked complete (Reward previously claimed)', time: 'Just now' });
+      this.store.saveStateImmediate();
+      if (window.app) {
+        window.app.showToast('Task Completed', `"${task.title}" completed.`, 'default');
       }
     }
 

@@ -104,8 +104,9 @@ class StudyPetApp {
     if (window.soundEngine) window.soundEngine.playClick();
     this.currentView = viewName;
 
+    const navTarget = viewName === 'calendar' ? 'planner' : viewName;
     document.querySelectorAll('.nav-link, .mobile-nav-item').forEach(el => {
-      el.classList.toggle('active', el.dataset.view === viewName);
+      el.classList.toggle('active', el.dataset.view === navTarget);
     });
 
     this.renderCurrentView();
@@ -185,6 +186,10 @@ class StudyPetApp {
       case 'planner':
         mainContainer.innerHTML = this.getViewPlanner();
         break;
+      case 'calendar':
+        mainContainer.innerHTML = this.getViewCalendar();
+        if (window.academicCalendar) window.academicCalendar.render();
+        break;
       case 'pet-evolution':
         mainContainer.innerHTML = this.getViewPetEvolution();
         break;
@@ -255,14 +260,14 @@ class StudyPetApp {
             <div class="retro-tools-grid">
               <div class="retro-tool-btn active" title="Pointer" onclick="window.soundEngine.playClick()">↖</div>
               <div class="retro-tool-btn" title="Add Task" onclick="window.app.showAddTaskModal()">✏️</div>
-              <div class="retro-tool-btn" title="Pet Shop" onclick="window.app.navigateTo('shop')">🪣</div>
-              <div class="retro-tool-btn" title="Color Picker" onclick="window.app.navigateTo('pet-evolution')">🎨</div>
-              <div class="retro-tool-btn" title="Statistics" onclick="window.app.navigateTo('statistics')">🔍</div>
-              <div class="retro-tool-btn" title="Clean Sanctuary" onclick="window.petManager.cleanPet()">🫧</div>
+              <div class="retro-tool-btn" title="Pet Shop" onclick="window.app.navigateTo('shop')">🏪</div>
+              <div class="retro-tool-btn" title="Pet & Evolution" onclick="window.app.navigateTo('pet-evolution')">🐾</div>
+              <div class="retro-tool-btn" title="Statistics" onclick="window.app.navigateTo('statistics')">📊</div>
+              <div class="retro-tool-btn" title="Clean Companion" onclick="window.petManager.cleanPet()">🫧</div>
               <div class="retro-tool-btn" title="Brew Coffee Mini-Game" onclick="window.app.showCoffeeMiniGame()">☕</div>
-              <div class="retro-tool-btn" title="Notebook" onclick="window.app.navigateTo('future-me')">📓</div>
-              <div class="retro-tool-btn" title="Play Toy" onclick="window.petManager.playWithPet()">🎾</div>
-              <div class="retro-tool-btn" title="Focus Timer" onclick="window.app.navigateTo('study-room')">⏱️</div>
+              <div class="retro-tool-btn" title="Future Me (Letters to Future Self)" onclick="window.app.navigateTo('future-me')">💌</div>
+              <div class="retro-tool-btn" title="Play with Pet" onclick="window.petManager.playWithPet()">🎾</div>
+              <div class="retro-tool-btn" title="Study Focus Room" onclick="window.app.navigateTo('study-room')">⏱️</div>
             </div>
             <div class="retro-tool-rainbow" title="Color Spectrum"></div>
             <div class="retro-brush-sizes">
@@ -272,8 +277,28 @@ class StudyPetApp {
             </div>
           </div>
 
-          <!-- Center Pixel Art Scene -->
-          <div class="retro-pixel-scene">
+          <!-- Center Pixel Art Scene (Room Theme & Placed Furniture per Sections 20 & 28) -->
+          <div class="retro-pixel-scene room-theme-${pet.roomBg || 'attic'}">
+            <!-- Placed Furniture: Oak Bookshelf (Section 28) -->
+            ${pet.roomDecor && pet.roomDecor.includes('bookshelf') ? `
+              <div class="pixel-placed-furniture bookshelf" title="Oak Bookshelf (Placed)" style="position: absolute; left: 16px; top: 38px; z-index: 10;">
+                <svg width="44" height="68" viewBox="0 0 44 68">
+                  <rect x="2" y="2" width="40" height="64" rx="2" fill="#78350F" stroke="#451A03" stroke-width="2"/>
+                  <line x1="2" y1="22" x2="42" y2="22" stroke="#451A03" stroke-width="2"/>
+                  <line x1="2" y1="44" x2="42" y2="44" stroke="#451A03" stroke-width="2"/>
+                  <rect x="6" y="6" width="6" height="15" fill="#EF4444"/>
+                  <rect x="13" y="8" width="7" height="13" fill="#3B82F6"/>
+                  <rect x="21" y="5" width="8" height="16" fill="#10B981"/>
+                  <rect x="30" y="9" width="6" height="12" fill="#F59E0B"/>
+                  <rect x="7" y="27" width="8" height="16" fill="#8B5CF6"/>
+                  <rect x="16" y="29" width="6" height="14" fill="#F97316"/>
+                  <rect x="23" y="26" width="9" height="17" fill="#06B6D4"/>
+                  <rect x="7" y="49" width="7" height="14" fill="#14B8A6"/>
+                  <rect x="15" y="48" width="8" height="15" fill="#EC4899"/>
+                </svg>
+              </div>
+            ` : ''}
+
             <!-- Dynamic Real-Time Sky Window with Fairytale Landscape Scenery -->
             <div class="pixel-night-window ${this.timeOfDay}" id="pixel-window-sky">
               ${this.renderWindowScenery()}
@@ -304,8 +329,8 @@ class StudyPetApp {
             <div class="pixel-desk-surface">
               <div class="pixel-rainbow-strip"></div>
 
-              <!-- Potted Desk Succulent -->
-              <div class="pixel-desk-plant" onclick="window.petManager.say('green leaves drink sunlight!\ndon\'t forget your water! 🌿')" title="Water plant">
+              <!-- Potted Desk Succulent / Bonsai Tree (Section 28) -->
+              <div class="pixel-desk-plant" onclick="window.petManager.say('green leaves drink sunlight!\ndon\'t forget your water! 🌿')" title="Bonsai Tree & Succulent">
                 <svg width="48" height="62" viewBox="0 0 48 62">
                   <polygon points="8,32 40,32 34,60 14,60" fill="#6B5B7B" stroke="#000" stroke-width="2"/>
                   <path d="M24,32 C14,20 10,8 24,2 C38,8 34,20 24,32 Z" fill="#2E7D32" stroke="#000" stroke-width="2"/>
@@ -314,7 +339,7 @@ class StudyPetApp {
                 </svg>
               </div>
 
-              <!-- Pixel Mini Tamagotchi Kitty Friend -->
+              <!-- Pixel Mini Tamagotchi Friend -->
               <div class="pixel-mini-tamagotchi" onclick="window.petManager.petCreature()" title="Click to pet!">
                 <svg width="34" height="26" viewBox="0 0 34 26">
                   <rect x="0" y="0" width="34" height="26" fill="#2D3A56" stroke="#000" stroke-width="2"/>
@@ -337,8 +362,8 @@ class StudyPetApp {
               </div>
               <div class="pixel-desk-pen"></div>
 
-              <!-- Main Cute Pixel Cat Sitting on Desk with Coffee Mug -->
-              <div class="pixel-cat-character-box" onclick="window.petManager.petCreature()" title="Click to pet or talk!">
+              <!-- Main Cute Pixel Companion Sitting on Desk with Coffee Mug -->
+              <div class="pixel-cat-character-box" onclick="window.petManager.petCreature()" title="Click to pet or interact with companion!">
                 <div class="pixel-mug-steam">
                   <div class="steam-particle"></div>
                   <div class="steam-particle"></div>
@@ -354,6 +379,26 @@ rest your eyes
                   ${window.petManager.renderPetSVG()}
                 </div>
               </div>
+
+              <!-- Dedicated Companion Care Quick Action Strip (Section 24) -->
+              <div class="companion-care-strip" style="position: absolute; right: 28px; top: 12px; display: flex; gap: 6px; background: rgba(255,255,255,0.9); backdrop-filter: blur(4px); padding: 5px 10px; border-radius: 99px; border: 1.5px solid var(--color-border); z-index: 25; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                <button class="btn btn-sm btn-outline" style="padding: 3px 8px; font-size: 0.76rem;" onclick="window.petManager.petCreature()" title="Pet Companion">❤️ Pet</button>
+                <button class="btn btn-sm btn-outline" style="padding: 3px 8px; font-size: 0.76rem;" onclick="window.petManager.feedPet()" title="Feed Treat">🥐 Feed</button>
+                <button class="btn btn-sm btn-outline" style="padding: 3px 8px; font-size: 0.76rem;" onclick="window.petManager.playWithPet()" title="Play Toy">🎾 Play</button>
+                <button class="btn btn-sm btn-outline" style="padding: 3px 8px; font-size: 0.76rem;" onclick="window.petManager.cleanPet()" title="Clean Sanctuary">🫧 Clean</button>
+                <button class="btn btn-sm btn-outline" style="padding: 3px 8px; font-size: 0.76rem;" onclick="window.petManager.sleepPet()" title="Rest & Nap">💤 Sleep</button>
+              </div>
+
+              <!-- Placed Furniture: Pastel Handwoven Rug (Section 28) -->
+              ${pet.roomDecor && pet.roomDecor.includes('rug') ? `
+                <div class="pixel-placed-furniture rug" title="Pastel Handwoven Rug" style="position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); z-index: 6; pointer-events: none;">
+                  <svg width="190" height="36" viewBox="0 0 190 36">
+                    <ellipse cx="95" cy="18" rx="90" ry="15" fill="#DDD6FE" stroke="#8B5CF6" stroke-width="2" stroke-dasharray="4 3"/>
+                    <ellipse cx="95" cy="18" rx="72" ry="11" fill="#FBCFE8"/>
+                    <ellipse cx="95" cy="18" rx="50" ry="7" fill="#FEF08A"/>
+                  </svg>
+                </div>
+              ` : ''}
 
               <!-- CRT Computer Monitor with Interactive Sticky Note -->
               <div class="pixel-crt-monitor" onclick="window.app.showCrtMiniGame()" title="Click CRT to Play Pixel Minigame!">
@@ -497,8 +542,22 @@ rest your eyes
         </div>
       </div>
 
+      <!-- DAILY MOTIVATIONAL ENCOURAGEMENT (Section 25) -->
+      <div class="card" style="margin-top: 20px; background: linear-gradient(135deg, #FFFDF5, #FEF9C3); border: 2px solid #FDE047; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <span style="font-size: 1.8rem;">🌱</span>
+          <div>
+            <div style="font-size: 0.72rem; font-weight: 800; color: #B45309; text-transform: uppercase; letter-spacing: 0.5px;">Daily Scholar Inspiration</div>
+            <div style="font-size: 0.95rem; font-weight: 700; color: #78350F; font-style: italic; margin-top: 2px;">
+              "${this.getDailyMotivation()}"
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="window.app.rotateDailyMotivation()" title="Rotate encouragement">✨ Refresh</button>
+      </div>
+
       <!-- DASHBOARD REST OF LAYOUT: STATS, GOALS & DEADLINES -->
-      <div class="dashboard-grid" style="margin-top: 24px;">
+      <div class="dashboard-grid" style="margin-top: 20px;">
         <div class="dashboard-left">
           <!-- QUICK ACTIONS STRIP -->
           <div class="card">
@@ -524,9 +583,145 @@ rest your eyes
                 <span class="quick-action-label">Future Me</span>
               </div>
               <div class="quick-action-card" onclick="window.app.navigateTo('shop')">
-                <span class="quick-action-icon">🛍️</span>
+                <span class="quick-action-icon">🏪</span>
                 <span class="quick-action-label">Pet Shop</span>
               </div>
+            </div>
+          </div>
+
+          <!-- PET STATUS & SKILLS PANEL (Section 18) -->
+          <div class="card" style="border: 2px solid #C4B5FD; background: #FAF5FF;">
+            <div class="card-header" style="margin-bottom: 12px;">
+              <div class="card-title" style="color: #6D28D9;">
+                <span class="card-title-icon">🐾</span> Companion Status & Skills
+              </div>
+              <span class="badge" style="background: #EDE9FE; color: #6D28D9; font-weight: 700;">
+                Mood: ${window.petManager.getDerivedMood()} ✨
+              </span>
+            </div>
+
+            <!-- 5 Accessible Needs Meters -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 16px;">
+              <!-- Fullness -->
+              <div style="background: var(--color-white); padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--color-border-subtle);">
+                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 700;">
+                  <span>🥣 Fullness</span>
+                  <span>${window.petManager.getFullness()}%</span>
+                </div>
+                <div style="height: 6px; background: #F3F4F6; border-radius: 99px; margin-top: 4px; overflow: hidden;">
+                  <div style="height: 100%; width: ${window.petManager.getFullness()}%; background: #10B981; border-radius: 99px;"></div>
+                </div>
+              </div>
+              <!-- Happiness -->
+              <div style="background: var(--color-white); padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--color-border-subtle);">
+                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 700;">
+                  <span>💖 Happiness</span>
+                  <span>${pet.happiness || 100}%</span>
+                </div>
+                <div style="height: 6px; background: #F3F4F6; border-radius: 99px; margin-top: 4px; overflow: hidden;">
+                  <div style="height: 100%; width: ${pet.happiness || 100}%; background: #EC4899; border-radius: 99px;"></div>
+                </div>
+              </div>
+              <!-- Energy -->
+              <div style="background: var(--color-white); padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--color-border-subtle);">
+                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 700;">
+                  <span>⚡ Energy</span>
+                  <span>${pet.energy || 100}%</span>
+                </div>
+                <div style="height: 6px; background: #F3F4F6; border-radius: 99px; margin-top: 4px; overflow: hidden;">
+                  <div style="height: 100%; width: ${pet.energy || 100}%; background: #F59E0B; border-radius: 99px;"></div>
+                </div>
+              </div>
+              <!-- Cleanliness -->
+              <div style="background: var(--color-white); padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--color-border-subtle);">
+                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 700;">
+                  <span>🫧 Cleanliness</span>
+                  <span>${pet.cleanliness || 100}%</span>
+                </div>
+                <div style="height: 6px; background: #F3F4F6; border-radius: 99px; margin-top: 4px; overflow: hidden;">
+                  <div style="height: 100%; width: ${pet.cleanliness || 100}%; background: #06B6D4; border-radius: 99px;"></div>
+                </div>
+              </div>
+              <!-- Bond -->
+              <div style="background: var(--color-white); padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--color-border-subtle);">
+                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 700;">
+                  <span>🌿 Friendship</span>
+                  <span>${pet.bond !== undefined ? pet.bond : 25}%</span>
+                </div>
+                <div style="height: 6px; background: #F3F4F6; border-radius: 99px; margin-top: 4px; overflow: hidden;">
+                  <div style="height: 100%; width: ${pet.bond !== undefined ? pet.bond : 25}%; background: #8B5CF6; border-radius: 99px;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Companion Skills Summary -->
+            <div style="border-top: 1px dashed #DDD6FE; padding-top: 10px;">
+              <div style="font-size: 0.78rem; font-weight: 800; color: #6D28D9; text-transform: uppercase; margin-bottom: 8px;">
+                Companion Skills (${window.petManager.speciesDisplayName})
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                ${window.petManager.getSkills().map(skill => `
+                  <div style="display: flex; align-items: center; justify-content: space-between; background: var(--color-white); padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--color-border-subtle); opacity: ${skill.isUnlocked ? '1' : '0.6'};">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                      <span style="font-size: 1.25rem;">${skill.icon}</span>
+                      <div>
+                        <div style="font-weight: 700; font-size: 0.85rem; color: var(--color-forest-dark);">
+                          ${skill.name} <span style="font-size: 0.7rem; color: var(--color-muted-text); font-weight: 600;">(${skill.type.toUpperCase()} • Lvl ${skill.unlockLevel})</span>
+                        </div>
+                        <div style="font-size: 0.75rem; color: var(--color-muted-text);">${skill.desc}</div>
+                      </div>
+                    </div>
+                    <div>
+                      ${!skill.isUnlocked ? `
+                        <span class="badge" style="background:#E5E7EB; color:#6B7280; font-size:0.65rem;">Locked (Lvl ${skill.unlockLevel})</span>
+                      ` : skill.type === 'passive' ? `
+                        <span class="badge" style="background:#DCFCE7; color:#15803D; font-size:0.65rem;">Active Passive</span>
+                      ` : skill.isReady ? `
+                        <button class="btn btn-primary btn-sm" onclick="window.petManager.useSkill('${skill.id}')" style="font-size:0.75rem; padding: 4px 10px;">
+                          Use Skill ✨
+                        </button>
+                      ` : `
+                        <span class="badge" style="background:#FEF3C7; color:#B45309; font-size:0.65rem;">Cooldown (~${Math.ceil(skill.remainingSec / 60)}m)</span>
+                      `}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- PET EXP PROGRESSION & EVOLUTION (Section 23) -->
+          <div class="card" style="background: var(--color-warm-cream-alt); border: 1.5px solid var(--color-border);">
+            <div class="card-header" style="margin-bottom: 8px;">
+              <div class="card-title">
+                <span class="card-title-icon">🌟</span> Companion Experience & Evolution
+              </div>
+              <span class="badge" style="background: var(--color-forest); color: #FFF; font-weight: 700;">
+                Level ${pet.level} • ${pet.stage.toUpperCase()}
+              </span>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 6px;">
+              <div>
+                <span style="font-size: 0.78rem; font-weight: 700; color: var(--color-muted-text);">Current EXP</span>
+                <div style="font-size: 1.25rem; font-weight: 800; color: var(--color-terracotta); font-family: var(--font-mono);">
+                  ${pet.exp || 0} <span style="font-size: 0.85rem; color: var(--color-muted-text);">/ ${window.petManager.getExpNeeded(pet.level)} EXP</span>
+                </div>
+              </div>
+              <div style="text-align: right;">
+                <span style="font-size: 0.78rem; font-weight: 700; color: var(--color-forest);">${window.petManager.getRemainingExp()} EXP to next level</span>
+              </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div style="width: 100%; height: 10px; background: var(--color-border-subtle); border-radius: 99px; overflow: hidden; margin-bottom: 10px;">
+              <div style="height: 100%; background: linear-gradient(90deg, #F3D58A, #D98D72); border-radius: 99px; width: ${Math.min(100, Math.round(((pet.exp || 0) / window.petManager.getExpNeeded(pet.level)) * 100))}%;"></div>
+            </div>
+
+            <!-- Next Evolution Milestone -->
+            <div style="background: var(--color-white); padding: 8px 12px; border-radius: var(--radius-sm); border: 1px dashed var(--color-border); font-size: 0.8rem; display: flex; justify-content: space-between; align-items: center;">
+              <span>🏆 <strong>Next Milestone:</strong> ${window.petManager.getNextMilestone().name}</span>
+              <span class="badge" style="background: var(--color-sage-soft); color: var(--color-forest-dark);">Level ${window.petManager.getNextMilestone().level}</span>
             </div>
           </div>
 
@@ -625,6 +820,31 @@ rest your eyes
                   </div>
                 </div>
               `).join('')}
+            </div>
+          </div>
+
+          <!-- REAL LOCAL WEATHER & AMBIENCE (Section 26) -->
+          <div class="card" style="border: 1.5px solid var(--color-border);">
+            <div class="card-header">
+              <div class="card-title"><span class="card-title-icon">🌤️</span> Window Weather & Ambience</div>
+              <span class="badge" style="background: var(--color-warm-cream);">${this.store.state.user.weatherLocation ? '📍 ' + this.store.state.user.weatherLocation : 'In-game Ambience'}</span>
+            </div>
+            <p style="font-size: 0.82rem; color: var(--color-muted-text); margin: 0 0 10px 0;">
+              Sky lighting follows your device's actual local clock (<strong>${this.timeOfDay.toUpperCase()}</strong>). Optional local weather requires explicit consent.
+            </p>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              ${!this.store.state.user.weatherLocation ? `
+                <button class="btn btn-outline btn-sm" onclick="window.app.requestLocationWeather()">
+                  📍 Enable Local Weather
+                </button>
+              ` : `
+                <button class="btn btn-outline btn-sm" onclick="window.app.clearLocationWeather()">
+                  ✕ Clear Location
+                </button>
+              `}
+              <button class="btn btn-secondary btn-sm" onclick="window.app.cycleTimeOfDay()">
+                Cycle Sky: ${this.timeOfDay.toUpperCase()}
+              </button>
             </div>
           </div>
         </div>
@@ -1041,108 +1261,866 @@ rest your eyes
   }
 
   // --------------------------------------------------------------------------
-  // BREAK-TIME COFFEE BREWING MINI-GAME
+  // BREAK-TIME COFFEE BREWING MINI-GAME (3-STEP SKILL-BASED FLOW — SECTION 19)
   // --------------------------------------------------------------------------
+  getLocalTodayStr() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  _ensureCoffeeDailyState() {
+    const today = this.getLocalTodayStr();
+    if (!this.store.state.coffeeDaily || this.store.state.coffeeDaily.date !== today) {
+      this.store.state.coffeeDaily = { date: today, count: 0, cooldownUntil: 0 };
+      this.store.saveState();
+    }
+    if (this.store.state.coffeeDaily.cooldownUntil === undefined) {
+      this.store.state.coffeeDaily.cooldownUntil = 0;
+    }
+    return this.store.state.coffeeDaily;
+  }
+
+  _clearCoffeeTimers() {
+    if (this.coffeeGrindTimer) { clearInterval(this.coffeeGrindTimer); this.coffeeGrindTimer = null; }
+    if (this.coffeePourTimer) { clearInterval(this.coffeePourTimer); this.coffeePourTimer = null; }
+    if (this.coffeeCooldownTimer) { clearInterval(this.coffeeCooldownTimer); this.coffeeCooldownTimer = null; }
+  }
+
   showCoffeeMiniGame() {
     const modal = document.getElementById('coffee-mini-game-modal');
     if (!modal) return;
 
+    const daily = this._ensureCoffeeDailyState();
+    const dailyCount = daily.count || 0;
+    const isCooldown = daily.cooldownUntil > Date.now();
+
+    // Stop any existing timers cleanly
+    this._clearCoffeeTimers();
+
+    let initialStep = 1;
+    if (dailyCount >= 3) {
+      initialStep = 'exhausted';
+    } else if (isCooldown) {
+      initialStep = 'cooldown';
+    }
+
+    this.coffeeGame = {
+      step: initialStep,
+      drink: 'coffee',
+      isPractice: false,
+      grindVal: 10,
+      grindDir: 1,
+      grindAccuracy: 0,
+      grindStopped: false,
+      grindSuccess: null,
+      pourVal: 0,
+      isPouring: false,
+      pourStopped: false,
+      pourAccuracy: 0,
+      tempChoice: '92',
+      tempAccuracy: 100,
+      roundClaimed: false,
+      finalScore: 0
+    };
+
+    this.renderCoffeeModal();
+    modal.classList.add('active');
+
+    if (initialStep === 1) {
+      this._startGrindTimer();
+    } else if (initialStep === 'cooldown') {
+      this.startCoffeeCooldown();
+    }
+  }
+
+  _startGrindTimer() {
+    if (this.coffeeGrindTimer) {
+      clearInterval(this.coffeeGrindTimer);
+      this.coffeeGrindTimer = null;
+    }
+    this.coffeeGrindTimer = setInterval(() => {
+      const g = this.coffeeGame;
+      if (!g || g.step !== 1 || g.grindStopped) {
+        clearInterval(this.coffeeGrindTimer);
+        this.coffeeGrindTimer = null;
+        return;
+      }
+      g.grindVal += g.grindDir * 2;
+      if (g.grindVal >= 96) { g.grindVal = 96; g.grindDir = -1; }
+      else if (g.grindVal <= 4) { g.grindVal = 4; g.grindDir = 1; }
+      const needle = document.getElementById('coffee-grind-needle');
+      if (needle) needle.style.left = `${g.grindVal}%`;
+    }, 35);
+  }
+
+  startCoffeeCooldown() {
+    if (this.coffeeCooldownTimer) { clearInterval(this.coffeeCooldownTimer); this.coffeeCooldownTimer = null; }
+    const updateDisplay = () => {
+      const daily = this._ensureCoffeeDailyState();
+      const remaining = Math.max(0, Math.ceil((daily.cooldownUntil - Date.now()) / 1000));
+      const el = document.getElementById('coffee-cooldown-display');
+      if (el) {
+        const mm = String(Math.floor(remaining / 60)).padStart(2, '0');
+        const ss = String(remaining % 60).padStart(2, '0');
+        el.textContent = `Available again in ${mm}:${ss}`;
+      }
+      if (remaining <= 0) {
+        clearInterval(this.coffeeCooldownTimer);
+        this.coffeeCooldownTimer = null;
+        if (this.coffeeGame && this.coffeeGame.step === 'cooldown') {
+          if (daily.count >= 3) {
+            this.coffeeGame.step = 'exhausted';
+          } else {
+            this.coffeeGame.step = 1;
+            this.coffeeGame.grindStopped = false;
+            this.coffeeGame.grindVal = 10;
+            this.coffeeGame.grindDir = 1;
+          }
+          if (document.getElementById('coffee-mini-game-modal')?.classList.contains('active')) {
+            this.renderCoffeeModal();
+            if (this.coffeeGame.step === 1) this._startGrindTimer();
+          }
+        }
+      }
+    };
+    updateDisplay();
+    this.coffeeCooldownTimer = setInterval(updateDisplay, 1000);
+  }
+
+  renderCoffeeCupSvg(drinkType, fillPct = 100) {
+    let cupColor = '#6D28D9';
+    let handleColor = '#4C1D95';
+    let liquidColor = '#3B1C10';
+    let foamColor = '#F4E8C1';
+
+    if (drinkType === 'matcha') {
+      cupColor = '#4E8D5B';
+      handleColor = '#2D5A3A';
+      liquidColor = '#5B8C5A';
+      foamColor = '#D1FAE5';
+    } else if (drinkType === 'boba') {
+      cupColor = '#D98D72';
+      handleColor = '#A9563E';
+      liquidColor = '#B45309';
+      foamColor = '#FEF3C7';
+    }
+
+    const fillY = 28 + (40 * (1 - Math.min(100, Math.max(0, fillPct)) / 100));
+    const fillH = 40 * (Math.min(100, Math.max(0, fillPct)) / 100);
+
+    return `
+      <svg width="90" height="90" viewBox="0 0 80 80">
+        <rect x="18" y="25" width="44" height="42" rx="6" fill="${cupColor}" stroke="#000" stroke-width="2.5"/>
+        <path d="M62 35 C74 35 74 55 62 55" stroke="${handleColor}" stroke-width="4.5" fill="none"/>
+        <clipPath id="cup-clip">
+          <rect x="20" y="27" width="40" height="38" rx="4"/>
+        </clipPath>
+        <g clip-path="url(#cup-clip)">
+          <rect x="20" y="${fillY}" width="40" height="${fillH}" fill="${liquidColor}"/>
+          ${fillPct > 20 ? `<ellipse cx="40" cy="${fillY + 2}" rx="18" ry="4" fill="${foamColor}" opacity="0.8"/>` : ''}
+        </g>
+        <ellipse cx="40" cy="27" rx="20" ry="7" fill="none" stroke="#222" stroke-width="2"/>
+      </svg>
+    `;
+  }
+
+  renderCoffeeModal() {
+    const modal = document.getElementById('coffee-mini-game-modal');
+    if (!modal) return;
+
+    const g = this.coffeeGame;
+    const daily = this._ensureCoffeeDailyState();
+    const dailyCount = daily.count || 0;
+    const rewardsAvailable = Math.max(0, 3 - dailyCount);
+    const cooldownRemaining = Math.max(0, Math.ceil((daily.cooldownUntil - Date.now()) / 1000));
+    const isCoolingDown = !g.isPractice && cooldownRemaining > 0;
+    const mm = String(Math.floor(cooldownRemaining / 60)).padStart(2, '0');
+    const ss = String(cooldownRemaining % 60).padStart(2, '0');
+
+    let stepHtml = '';
+
+    // COOLDOWN SCREEN
+    if (g.step === 'cooldown') {
+      stepHtml = `
+        <div style="background: var(--color-warm-cream); border: 2px solid var(--color-border); border-radius: 8px; padding: 20px; text-align: center; margin-bottom: 14px;">
+          <div style="font-size: 2.2rem; margin-bottom: 6px;">⏳ ☕</div>
+          <h3 style="font-size: 1.15rem; color: var(--color-forest-dark); margin: 0 0 6px 0;">Grinder Cooling Down</h3>
+          <p style="font-size: 0.85rem; color: var(--color-muted-text); margin: 0 0 12px 0;">
+            Let the espresso machine rest between rewarded brews, or enable <strong>Practice Mode</strong> above to practice anytime.
+          </p>
+          <div id="coffee-cooldown-display" style="font-family: var(--font-mono); font-size: 1.05rem; font-weight: 800; color: #B45309; background: #FEF3C7; border: 1px solid #F59E0B; border-radius: 6px; padding: 8px 12px; margin-bottom: 14px;">
+            Available again in ${mm}:${ss}
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button id="coffee-start-btn" class="btn btn-gold" style="flex: 1; opacity: 0.55; cursor: not-allowed;" disabled>
+              Start Brewing ☕ (Cooling Down)
+            </button>
+            <button class="btn btn-secondary" style="flex: 1;" onclick="window.app.closeCoffeeModal()">
+              Close
+            </button>
+          </div>
+        </div>
+      `;
+    }
+    // DAILY EXHAUSTED SCREEN
+    else if (g.step === 'exhausted') {
+      stepHtml = `
+        <div style="background: var(--color-warm-cream); border: 2px solid var(--color-border); border-radius: 8px; padding: 20px; text-align: center; margin-bottom: 14px;">
+          <div style="font-size: 2.2rem; margin-bottom: 6px;">🌙 ☕</div>
+          <h3 style="font-size: 1.15rem; color: var(--color-forest-dark); margin: 0 0 6px 0;">Daily Rewards Exhausted!</h3>
+          <p style="font-size: 0.85rem; color: var(--color-muted-text); margin: 0 0 14px 0;">
+            Daily rewards exhausted! Come back tomorrow for 3/3 fresh attempts, or enable <strong>Practice Mode</strong> to brew for fun.
+          </p>
+          <div style="display: flex; gap: 10px;">
+            <button id="coffee-start-btn" class="btn btn-secondary" style="flex: 1;" onclick="document.getElementById('coffee-practice-toggle').checked = true; window.app.toggleCoffeePractice(true);">
+              Try Practice Mode ☕
+            </button>
+            <button class="btn btn-gold" style="flex: 1;" onclick="window.app.closeCoffeeModal()">
+              Return to Desk 📖
+            </button>
+          </div>
+        </div>
+      `;
+    }
+    // STEP 1: GRIND TIMING
+    else if (g.step === 1) {
+      stepHtml = `
+        <div style="background: var(--color-warm-cream); border: 2px solid var(--color-border); border-radius: 8px; padding: 14px; margin-bottom: 14px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <strong style="font-size: 0.95rem; color: var(--color-forest-dark);">Step 1 / 3: Grind Timing ⚙️</strong>
+            <span style="font-size: 0.8rem; background: #FEF3C7; color: #92400E; padding: 2px 8px; border-radius: 12px; font-weight: 700;">Target: 45%–55% Sweet Spot</span>
+          </div>
+          <p style="font-size: 0.82rem; color: var(--color-muted-text); margin: 0 0 12px 0;">
+            Coffee beans grind best at medium consistency. Click <strong>Stop Grinder</strong> when the indicator enters the green target zone!
+          </p>
+
+          <!-- Moving track -->
+          <div style="position: relative; height: 26px; background: #E5E7EB; border: 2px solid #374151; border-radius: 13px; overflow: hidden; margin-bottom: 12px;">
+            <!-- Target green zone 45% to 55% -->
+            <div style="position: absolute; left: 45%; width: 10%; height: 100%; background: #86EFAC; opacity: 0.85; border-left: 2px dashed #16A34A; border-right: 2px dashed #16A34A;"></div>
+            <!-- Marker needle -->
+            <div id="coffee-grind-needle" style="position: absolute; left: ${g.grindVal}%; top: 0; bottom: 0; width: 8px; margin-left: -4px; background: #DC2626; border-radius: 4px; box-shadow: 0 0 4px rgba(0,0,0,0.5);"></div>
+          </div>
+
+          <div style="text-align: center;">
+            <button id="coffee-grind-btn" class="btn btn-gold btn-lg" style="width: 100%;" onclick="window.app.stopCoffeeGrind()">
+              🛑 Stop Grinder!
+            </button>
+          </div>
+        </div>
+      `;
+    }
+    // STEP 2: POUR CONTROL
+    else if (g.step === 2) {
+      stepHtml = `
+        <div style="background: var(--color-warm-cream); border: 2px solid var(--color-border); border-radius: 8px; padding: 14px; margin-bottom: 14px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <strong style="font-size: 0.95rem; color: var(--color-forest-dark);">Step 2 / 3: Water Pour Control 🫖</strong>
+            <span style="font-size: 0.8rem; background: #DBEAFE; color: #1E40AF; padding: 2px 8px; border-radius: 12px; font-weight: 700;">Target: 75%–90% Fill</span>
+          </div>
+          <p style="font-size: 0.82rem; color: var(--color-muted-text); margin: 0 0 10px 0;">
+            Click <strong>Start Pour</strong> to pour warm water. Stop before overflowing!
+          </p>
+
+          <div style="display: flex; gap: 14px; align-items: center; justify-content: center; margin-bottom: 12px;">
+            <div id="brewed-cup" style="display: flex; justify-content: center;">
+              ${this.renderCoffeeCupSvg(g.drink, g.pourVal)}
+            </div>
+            <div style="flex: 1; max-width: 200px;">
+              <div style="font-size: 0.85rem; font-weight: 700; margin-bottom: 4px;">Fill Level: <span id="coffee-fill-num">${g.pourVal}%</span></div>
+              <div style="height: 20px; background: #E5E7EB; border: 2px solid #374151; border-radius: 10px; overflow: hidden; position: relative;">
+                <div style="position: absolute; left: 75%; width: 15%; height: 100%; background: #86EFAC; opacity: 0.7;"></div>
+                <div id="coffee-fill-bar" style="height: 100%; width: ${g.pourVal}%; background: #B45309; transition: width 0.05s linear;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="text-align: center;">
+            <button id="coffee-pour-btn" class="btn btn-gold btn-lg" style="width: 100%;" onclick="window.app.toggleCoffeePour()">
+              ${g.isPouring ? '🛑 Stop Pour at Target!' : '🫖 Start Pouring'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+    // STEP 3: TEMPERATURE & INFUSION
+    else if (g.step === 3) {
+      stepHtml = `
+        <div style="background: var(--color-warm-cream); border: 2px solid var(--color-border); border-radius: 8px; padding: 14px; margin-bottom: 14px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <strong style="font-size: 0.95rem; color: var(--color-forest-dark);">Step 3 / 3: Water Temp & Balance 🌡️</strong>
+            <span style="font-size: 0.8rem; background: #F3E8FF; color: #6B21A8; padding: 2px 8px; border-radius: 12px; font-weight: 700;">Select Balance</span>
+          </div>
+          <p style="font-size: 0.82rem; color: var(--color-muted-text); margin: 0 0 12px 0;">
+            Select the extraction temperature for your cup:
+          </p>
+
+          <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px;">
+            <label style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #fff; border: 2px solid ${g.tempChoice === '92' ? 'var(--color-gold-dark)' : 'var(--color-border)'}; border-radius: 6px; cursor: pointer;">
+              <input type="radio" name="coffeeTemp" value="92" ${g.tempChoice === '92' ? 'checked' : ''} onchange="window.app.selectCoffeeTemp('92')">
+              <div>
+                <strong>🌡️ 92°C — Golden Extraction</strong>
+                <div style="font-size: 0.78rem; color: var(--color-muted-text);">Ideal balance of sweetness, aroma, and silky crema (Optimal)</div>
+              </div>
+            </label>
+            <label style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #fff; border: 2px solid ${g.tempChoice === '80' ? 'var(--color-gold-dark)' : 'var(--color-border)'}; border-radius: 6px; cursor: pointer;">
+              <input type="radio" name="coffeeTemp" value="80" ${g.tempChoice === '80' ? 'checked' : ''} onchange="window.app.selectCoffeeTemp('80')">
+              <div>
+                <strong>❄️ 80°C — Gentle Cold-Bloom</strong>
+                <div style="font-size: 0.78rem; color: var(--color-muted-text);">Delicate and mild with floral notes</div>
+              </div>
+            </label>
+            <label style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #fff; border: 2px solid ${g.tempChoice === '98' ? 'var(--color-gold-dark)' : 'var(--color-border)'}; border-radius: 6px; cursor: pointer;">
+              <input type="radio" name="coffeeTemp" value="98" ${g.tempChoice === '98' ? 'checked' : ''} onchange="window.app.selectCoffeeTemp('98')">
+              <div>
+                <strong>♨️ 98°C — Dark Scalding Roast</strong>
+                <div style="font-size: 0.78rem; color: var(--color-muted-text);">Intense and robust with punchy bitterness</div>
+              </div>
+            </label>
+          </div>
+
+          <button class="btn btn-gold btn-lg" style="width: 100%;" onclick="window.app.finishCoffeeGame()">
+            Pour Drink & Share with Companion ✨
+          </button>
+        </div>
+      `;
+    }
+    // GRIND FAILURE SCREEN
+    else if (g.step === 'fail') {
+      const failCooldownHtml = isCoolingDown
+        ? `<div id="coffee-cooldown-display" style="font-family: var(--font-mono); font-size: 0.92rem; font-weight: 800; color: #B45309; background: #FEF3C7; border: 1px solid #F59E0B; border-radius: 6px; padding: 8px; margin-bottom: 14px;">Available again in ${mm}:${ss}</div>`
+        : '';
+
+      const actionBtnHtml = g.isPractice
+        ? `<button class="btn btn-secondary" style="flex: 1;" onclick="window.app.retryCoffeeRound()">Try Again (Practice) ☕</button>`
+        : (rewardsAvailable <= 0
+          ? `<button class="btn btn-secondary" style="flex: 1; opacity: 0.55; cursor: not-allowed;" disabled>Daily Rewards Exhausted (0/3)</button>`
+          : (isCoolingDown
+            ? `<button id="coffee-start-btn" class="btn btn-secondary" style="flex: 1; opacity: 0.55; cursor: not-allowed;" disabled>Brew Another (Cooling Down)</button>`
+            : `<button id="coffee-start-btn" class="btn btn-secondary" style="flex: 1;" onclick="window.app.retryCoffeeRound()">Try Again ☕</button>`));
+
+      stepHtml = `
+        <div style="background: #FEF2F2; border: 2px solid #FCA5A5; border-radius: 8px; padding: 18px; text-align: center; margin-bottom: 14px;">
+          <div style="font-size: 2rem; margin-bottom: 4px;">❌ ⚙️</div>
+          <h3 style="font-size: 1.25rem; color: #B91C1C; margin: 0 0 6px 0;">FAILED — Grind Missed!</h3>
+          <p style="font-size: 0.85rem; color: #7F1D1D; margin: 0 0 12px 0;">
+            The grinder stopped at <strong>${g.grindVal}%</strong>, outside the <strong>45%–55%</strong> green target zone.
+          </p>
+          <div style="background: #fff; border: 1px solid #FECACA; border-radius: 6px; padding: 10px; margin-bottom: 12px; font-size: 0.84rem; color: #7F1D1D;">
+            ${g.isPractice
+              ? '<strong>Practice Mode:</strong> No coins awarded and no daily attempt deducted.'
+              : `<strong>No coins awarded.</strong> 1 daily attempt used. Daily Rewards remaining: <strong>${rewardsAvailable}/3</strong>.`}
+          </div>
+          ${failCooldownHtml}
+          <div style="display: flex; gap: 10px;">
+            ${actionBtnHtml}
+            <button class="btn btn-gold" style="flex: 1;" onclick="window.app.closeCoffeeModal(); window.app.renderAll();">
+              Return to Desk 📖
+            </button>
+          </div>
+        </div>
+      `;
+    }
+    // STEP 4: RESULTS SCREEN
+    else if (g.step === 4) {
+      const s = g.finalScore;
+      let grade = 'F';
+      let gradeTitle = 'Needs Practice 🌱';
+      let gradeColor = '#6B7280';
+      let rewardCoins = 0;
+      let rewardJoy = 0;
+
+      if (s >= 97) {
+        grade = 'S';
+        gradeTitle = 'Master Barista 🌟';
+        gradeColor = '#D97706';
+        rewardCoins = 12;
+        rewardJoy = 5;
+      } else if (s >= 90) {
+        grade = 'A';
+        gradeTitle = 'Expert Brewer ✨';
+        gradeColor = '#059669';
+        rewardCoins = 9;
+        rewardJoy = 4;
+      } else if (s >= 80) {
+        grade = 'B';
+        gradeTitle = 'Cozy Cup ☕';
+        gradeColor = '#2563EB';
+        rewardCoins = 6;
+        rewardJoy = 3;
+      } else if (s >= 65) {
+        grade = 'C';
+        gradeTitle = 'Decent Brew 🍵';
+        gradeColor = '#7C3AED';
+        rewardCoins = 4;
+        rewardJoy = 2;
+      } else if (s >= 50) {
+        grade = 'D';
+        gradeTitle = 'Quick Sip 💧';
+        gradeColor = '#4B5563';
+        rewardCoins = 2;
+        rewardJoy = 1;
+      }
+
+      if (g.isPractice) {
+        rewardCoins = 0;
+        rewardJoy = 0;
+      }
+
+      stepHtml = `
+        <div style="background: var(--color-warm-cream); border: 2px solid var(--color-border); border-radius: 8px; padding: 18px; text-align: center; margin-bottom: 14px;">
+          <div style="font-size: 2.2rem; margin-bottom: 4px;">✨ ☕ 🐾</div>
+          <h3 style="font-size: 1.3rem; color: var(--color-forest-dark); margin: 0 0 4px 0;">Brew Complete!</h3>
+          <div style="font-size: 1.1rem; font-weight: 800; color: ${gradeColor}; margin-bottom: 12px;">
+            Grade: ${grade} (${s}/100) — ${gradeTitle}
+          </div>
+
+          <!-- Accuracy breakdown -->
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; font-size: 0.85rem;">
+            <div style="background: #fff; padding: 8px; border-radius: 6px; border: 1px solid var(--color-border);">
+              <div style="color: var(--color-muted-text); font-size: 0.75rem;">Grind Timing</div>
+              <strong style="color: var(--color-forest-dark); font-size: 1rem;">${g.grindAccuracy}%</strong>
+            </div>
+            <div style="background: #fff; padding: 8px; border-radius: 6px; border: 1px solid var(--color-border);">
+              <div style="color: var(--color-muted-text); font-size: 0.75rem;">Pour Fill</div>
+              <strong style="color: var(--color-forest-dark); font-size: 1rem;">${g.pourAccuracy}%</strong>
+            </div>
+            <div style="background: #fff; padding: 8px; border-radius: 6px; border: 1px solid var(--color-border);">
+              <div style="color: var(--color-muted-text); font-size: 0.75rem;">Water Temp</div>
+              <strong style="color: var(--color-forest-dark); font-size: 1rem;">${g.tempAccuracy}%</strong>
+            </div>
+          </div>
+
+          <!-- Reward callout -->
+          <div style="background: #FEF3C7; border: 1px solid #F59E0B; border-radius: 6px; padding: 10px; margin-bottom: 12px;">
+            ${g.isPractice ? `
+              <div style="color: #92400E; font-weight: 700; font-size: 0.9rem;">Practice Round Completed</div>
+              <div style="color: #78350F; font-size: 0.8rem;">No coins awarded in practice mode. Perfect your timing anytime!</div>
+            ` : `
+              <div style="color: #92400E; font-weight: 700; font-size: 0.95rem;">
+                ${rewardCoins > 0 ? 'SUCCESS! ' : ''}Earned: +${rewardCoins} 🪙 Coins &nbsp;|&nbsp; +${rewardJoy} Joy ✨
+              </div>
+              <div style="color: #78350F; font-size: 0.78rem;">
+                Daily reward claims left today: ${rewardsAvailable}/3
+              </div>
+            `}
+          </div>
+
+          ${isCoolingDown ? `
+            <div id="coffee-cooldown-display" style="font-family: var(--font-mono); font-size: 0.9rem; font-weight: 800; color: #B45309; background: #FFFBEB; border: 1px solid #FCD34D; border-radius: 6px; padding: 6px 10px; margin-bottom: 12px;">
+              Available again in ${mm}:${ss}
+            </div>
+          ` : ''}
+
+          <div style="display: flex; gap: 10px;">
+            ${g.isPractice ? `
+              <button class="btn btn-secondary" style="flex: 1;" onclick="window.app.retryCoffeeRound()">
+                Brew Another (Practice) ☕
+              </button>
+            ` : (rewardsAvailable <= 0 ? `
+              <button class="btn btn-secondary" style="flex: 1; opacity: 0.55; cursor: not-allowed;" disabled>
+                Daily Rewards Exhausted (0/3)
+              </button>
+            ` : (isCoolingDown ? `
+              <button id="coffee-start-btn" class="btn btn-secondary" style="flex: 1; opacity: 0.55; cursor: not-allowed;" disabled>
+                Brew Another (Cooling Down)
+              </button>
+            ` : `
+              <button id="coffee-start-btn" class="btn btn-secondary" style="flex: 1;" onclick="window.app.retryCoffeeRound()">
+                Brew Another ☕
+              </button>
+            `))}
+            <button class="btn btn-gold" style="flex: 1;" onclick="window.app.closeCoffeeModal(); window.app.renderAll();">
+              Return to Desk 📖
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
     modal.innerHTML = `
-      <div class="modal-card coffee-game-card" style="max-width: 500px;">
+      <div class="modal-card coffee-game-card" style="max-width: 500px; width: 95%;">
         <div class="modal-header">
-          <h3 style="font-size: 1.4rem;">☕ Break Time: Cozy Drink Brewer</h3>
-          <button class="modal-close-btn" onclick="document.getElementById('coffee-mini-game-modal').classList.remove('active');">✕</button>
+          <h3 style="font-size: 1.3rem;">☕ Cozy Drink Brewer</h3>
+          <button class="modal-close-btn" onclick="window.app.closeCoffeeModal()">✕</button>
         </div>
 
-        <p style="font-size: 1.15rem; color: var(--color-muted-text);">
-          Brew a comforting drink for yourself and your companion during study breaks!
-        </p>
-
-        <div class="coffee-cup-preview" id="brewed-cup">
-          <svg width="80" height="80" viewBox="0 0 80 80">
-            <rect x="18" y="25" width="44" height="42" rx="6" fill="#6D28D9" stroke="#000" stroke-width="2.5"/>
-            <path d="M62 35 C74 35 74 55 62 55" stroke="#4C1D95" stroke-width="4.5" fill="none"/>
-            <ellipse cx="40" cy="27" rx="20" ry="7" fill="#3B1C10"/>
-            <circle cx="40" cy="27" r="4" fill="#F4E8C1"/>
-          </svg>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 0.82rem; color: var(--color-muted-text);">
+          <span>Daily Rewards: <strong>${rewardsAvailable}/3</strong> remaining</span>
+          <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+            <input type="checkbox" id="coffee-practice-toggle" ${g.isPractice ? 'checked' : ''} onchange="window.app.toggleCoffeePractice(this.checked)">
+            <span>Practice Mode</span>
+          </label>
         </div>
 
-        <div class="coffee-choice-grid">
-          <button class="coffee-choice-btn selected" onclick="window.app.selectDrink('matcha', this)">
-            <span style="font-size: 1.5rem;">🍵</span>
-            <span>Matcha Latte</span>
+        <!-- Drink selection buttons -->
+        <div class="coffee-choice-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;">
+          <button class="coffee-choice-btn ${g.drink === 'matcha' ? 'selected' : ''}" onclick="window.app.selectCoffeeDrink('matcha')">
+            <span style="font-size: 1.3rem;">🍵</span>
+            <span style="font-size: 0.8rem; font-weight: 700;">Matcha Latte</span>
           </button>
-          <button class="coffee-choice-btn" onclick="window.app.selectDrink('coffee', this)">
-            <span style="font-size: 1.5rem;">☕</span>
-            <span>Dark Roast</span>
+          <button class="coffee-choice-btn ${g.drink === 'coffee' ? 'selected' : ''}" onclick="window.app.selectCoffeeDrink('coffee')">
+            <span style="font-size: 1.3rem;">☕</span>
+            <span style="font-size: 0.8rem; font-weight: 700;">Dark Roast</span>
           </button>
-          <button class="coffee-choice-btn" onclick="window.app.selectDrink('boba', this)">
-            <span style="font-size: 1.5rem;">🧋</span>
-            <span>Warm Chai</span>
+          <button class="coffee-choice-btn ${g.drink === 'boba' ? 'selected' : ''}" onclick="window.app.selectCoffeeDrink('boba')">
+            <span style="font-size: 1.3rem;">🧋</span>
+            <span style="font-size: 0.8rem; font-weight: 700;">Warm Chai</span>
           </button>
         </div>
 
-        <button class="btn btn-gold btn-lg" style="width: 100%; margin-top: 10px;" onclick="window.app.finishBrewDrink()">
-          Pour Drink & Share with Companion (+15 🪙, +20 Joy) ✨
-        </button>
+        ${stepHtml}
       </div>
     `;
-    modal.classList.add('active');
   }
 
-  selectDrink(type, btn) {
-    document.querySelectorAll('.coffee-choice-btn').forEach(b => b.classList.remove('selected'));
-    btn.classList.add('selected');
-    if (window.soundEngine) window.soundEngine.playMechanicalKey();
+  retryCoffeeRound() {
+    if (!this.coffeeGame) return;
+    const isPractice = this.coffeeGame.isPractice;
+    const daily = this._ensureCoffeeDailyState();
+    if (!isPractice) {
+      if (daily.count >= 3) {
+        this.coffeeGame.step = 'exhausted';
+        this.renderCoffeeModal();
+        return;
+      }
+      if (daily.cooldownUntil > Date.now()) {
+        this.coffeeGame.step = 'cooldown';
+        this.renderCoffeeModal();
+        this.startCoffeeCooldown();
+        return;
+      }
+    }
+    this._clearCoffeeTimers();
+    this.coffeeGame = {
+      step: 1,
+      drink: this.coffeeGame.drink || 'coffee',
+      isPractice,
+      grindVal: 10,
+      grindDir: 1,
+      grindAccuracy: 0,
+      grindStopped: false,
+      grindSuccess: null,
+      pourVal: 0,
+      isPouring: false,
+      pourStopped: false,
+      pourAccuracy: 0,
+      tempChoice: '92',
+      tempAccuracy: 100,
+      roundClaimed: false,
+      finalScore: 0
+    };
+    this.renderCoffeeModal();
+    this._startGrindTimer();
+  }
 
-    const cup = document.getElementById('brewed-cup');
-    if (!cup) return;
+  selectCoffeeDrink(type) {
+    if (this.coffeeGame) {
+      this.coffeeGame.drink = type;
+      if (window.soundEngine) window.soundEngine.playMechanicalKey();
+      this.renderCoffeeModal();
+    }
+  }
 
-    if (type === 'matcha') {
-      cup.innerHTML = `
-        <svg width="80" height="80" viewBox="0 0 80 80">
-          <rect x="18" y="25" width="44" height="42" rx="6" fill="#4E8D5B" stroke="#000" stroke-width="2.5"/>
-          <path d="M62 35 C74 35 74 55 62 55" stroke="#2D5A3A" stroke-width="4.5" fill="none"/>
-          <ellipse cx="40" cy="27" rx="20" ry="7" fill="#68D391"/>
-          <circle cx="40" cy="27" r="4" fill="#F4E8C1"/>
-        </svg>
-      `;
-    } else if (type === 'coffee') {
-      cup.innerHTML = `
-        <svg width="80" height="80" viewBox="0 0 80 80">
-          <rect x="18" y="25" width="44" height="42" rx="6" fill="#6D28D9" stroke="#000" stroke-width="2.5"/>
-          <path d="M62 35 C74 35 74 55 62 55" stroke="#4C1D95" stroke-width="4.5" fill="none"/>
-          <ellipse cx="40" cy="27" rx="20" ry="7" fill="#3B1C10"/>
-          <circle cx="40" cy="27" r="4" fill="#F4E8C1"/>
-        </svg>
-      `;
+  toggleCoffeePractice(checked) {
+    if (!this.coffeeGame) return;
+    this.coffeeGame.isPractice = checked;
+    const daily = this._ensureCoffeeDailyState();
+    if (checked) {
+      this.retryCoffeeRound();
     } else {
-      cup.innerHTML = `
-        <svg width="80" height="80" viewBox="0 0 80 80">
-          <rect x="18" y="25" width="44" height="42" rx="6" fill="#D98D72" stroke="#000" stroke-width="2.5"/>
-          <path d="M62 35 C74 35 74 55 62 55" stroke="#A9563E" stroke-width="4.5" fill="none"/>
-          <ellipse cx="40" cy="27" rx="20" ry="7" fill="#E8B4A2"/>
-          <circle cx="40" cy="27" r="4" fill="#FFF"/>
-        </svg>
-      `;
+      if (daily.count >= 3) {
+        this._clearCoffeeTimers();
+        this.coffeeGame.step = 'exhausted';
+        this.renderCoffeeModal();
+      } else if (daily.cooldownUntil > Date.now()) {
+        this._clearCoffeeTimers();
+        this.coffeeGame.step = 'cooldown';
+        this.renderCoffeeModal();
+        this.startCoffeeCooldown();
+      } else {
+        this.retryCoffeeRound();
+      }
     }
   }
 
-  finishBrewDrink() {
-    if (window.soundEngine) {
-      window.soundEngine.playCoffeePour();
-      setTimeout(() => window.soundEngine.playSparkle(), 400);
+  stopCoffeeGrind() {
+    // Rapid-click guard: ignore if already stopped
+    if (!this.coffeeGame || this.coffeeGame.grindStopped) return;
+    this.coffeeGame.grindStopped = true;
+
+    // Stop the needle immediately
+    if (this.coffeeGrindTimer) { clearInterval(this.coffeeGrindTimer); this.coffeeGrindTimer = null; }
+
+    const val = this.coffeeGame.grindVal;
+    // Target zone: 45% – 55%
+    const inZone = val >= 45 && val <= 55;
+    const dist = Math.abs(val - 50);
+    const accuracy = Math.max(10, Math.min(100, Math.round(100 - (dist * 2.2))));
+    this.coffeeGame.grindAccuracy = accuracy;
+    this.coffeeGame.grindSuccess = inZone;
+
+    if (window.soundEngine) window.soundEngine.playButton();
+
+    if (inZone) {
+      // SUCCESS — proceed to pour step
+      this.showToast('Perfect Grind! ⚙️', `Accuracy: ${accuracy}% — Right in the zone!`, 'success');
+      this.coffeeGame.step = 2;
+      this.renderCoffeeModal();
+    } else {
+      // FAILURE — consume daily attempt (if not practice), activate cooldown, show fail screen
+      if (!this.coffeeGame.isPractice) {
+        const daily = this._ensureCoffeeDailyState();
+        if (daily.count < 3) {
+          daily.count++;
+          daily.cooldownUntil = Date.now() + 30000;
+          this.store.saveState();
+        }
+      }
+      this.showToast('Missed! ⚙️', `Indicator at ${val}% — target was 45%–55%`, 'warning');
+      this.coffeeGame.step = 'fail';
+      this.renderCoffeeModal();
+      if (!this.coffeeGame.isPractice && this.store.state.coffeeDaily.cooldownUntil > Date.now()) {
+        this.startCoffeeCooldown();
+      }
+    }
+  }
+
+  toggleCoffeePour() {
+    const g = this.coffeeGame;
+    if (!g || g.step !== 2 || g.pourStopped) return;
+    if (!g.isPouring) {
+      g.isPouring = true;
+      if (window.soundEngine) window.soundEngine.playCoffeePour();
+      if (this.coffeePourTimer) { clearInterval(this.coffeePourTimer); this.coffeePourTimer = null; }
+      this.coffeePourTimer = setInterval(() => {
+        if (!this.coffeeGame || this.coffeeGame.step !== 2 || this.coffeeGame.pourStopped) {
+          clearInterval(this.coffeePourTimer);
+          this.coffeePourTimer = null;
+          return;
+        }
+        this.coffeeGame.pourVal = Math.min(100, this.coffeeGame.pourVal + 2);
+        const bar = document.getElementById('coffee-fill-bar');
+        const num = document.getElementById('coffee-fill-num');
+        const cup = document.getElementById('brewed-cup');
+        if (bar) bar.style.width = `${this.coffeeGame.pourVal}%`;
+        if (num) num.textContent = `${this.coffeeGame.pourVal}%`;
+        if (cup) cup.innerHTML = this.renderCoffeeCupSvg(this.coffeeGame.drink, this.coffeeGame.pourVal);
+      }, 50);
+      const btn = document.getElementById('coffee-pour-btn');
+      if (btn) btn.textContent = '🛑 Stop Pour at Target!';
+    } else {
+      g.isPouring = false;
+      g.pourStopped = true;
+      if (this.coffeePourTimer) {
+        clearInterval(this.coffeePourTimer);
+        this.coffeePourTimer = null;
+      }
+      // Target is 82.5% (75% to 90%)
+      const dist = Math.abs(g.pourVal - 82.5);
+      const accuracy = Math.max(10, Math.min(100, Math.round(100 - (dist * 2.8))));
+      g.pourAccuracy = accuracy;
+      if (window.soundEngine) window.soundEngine.playButton();
+
+      this.showToast('Pour Finished! 🫖', `Fill: ${g.pourVal}% (Accuracy: ${accuracy}%)`, 'info');
+      g.step = 3;
+      this.renderCoffeeModal();
+    }
+  }
+
+  selectCoffeeTemp(val) {
+    if (this.coffeeGame) {
+      this.coffeeGame.tempChoice = val;
+      if (val === '92') this.coffeeGame.tempAccuracy = 100;
+      else if (val === '80') this.coffeeGame.tempAccuracy = 80;
+      else this.coffeeGame.tempAccuracy = 70;
+      this.renderCoffeeModal();
+    }
+  }
+
+  finishCoffeeGame() {
+    const g = this.coffeeGame;
+    if (!g || g.roundClaimed) return;
+    g.roundClaimed = true; // Idempotence guarantee
+
+    if (this.coffeeGrindTimer) clearInterval(this.coffeeGrindTimer);
+    if (this.coffeePourTimer) clearInterval(this.coffeePourTimer);
+
+    // Compute composite weighted score (Grind: 35%, Pour: 45%, Temp: 20%)
+    const finalScore = Math.min(100, Math.max(0, Math.round(
+      (g.grindAccuracy * 0.35) + (g.pourAccuracy * 0.45) + (g.tempAccuracy * 0.20)
+    )));
+    g.finalScore = finalScore;
+
+    let rewardCoins = 0;
+    let rewardJoy = 0;
+
+    if (finalScore >= 97) {
+      rewardCoins = 12;
+      rewardJoy = 5;
+    } else if (finalScore >= 90) {
+      rewardCoins = 9;
+      rewardJoy = 4;
+    } else if (finalScore >= 80) {
+      rewardCoins = 6;
+      rewardJoy = 3;
+    } else if (finalScore >= 65) {
+      rewardCoins = 4;
+      rewardJoy = 2;
+    } else if (finalScore >= 50) {
+      rewardCoins = 2;
+      rewardJoy = 1;
     }
 
-    this.store.addRewards(20, 15, 'Brewed Cozy Drink During Study Break');
-    this.store.state.pet.happiness = 100;
-    this.store.state.pet.hunger = Math.max(0, (this.store.state.pet.hunger || 20) - 20);
-    this.store.saveState();
+    if (g.isPractice) {
+      rewardCoins = 0;
+      rewardJoy = 0;
+    } else {
+      // Check & increment daily limit + activate 30s cooldown
+      const daily = this._ensureCoffeeDailyState();
+      if (daily.count < 3) {
+        daily.count++;
+        daily.cooldownUntil = Date.now() + 30000;
+        if (rewardCoins > 0) {
+          this.store.addRewards(0, rewardCoins, `Cozy Coffee Mini-Game (Score: ${finalScore})`);
+        }
+        if (rewardJoy > 0) {
+          this.store.state.pet.happiness = Math.min(100, (this.store.state.pet.happiness || 50) + rewardJoy);
+        }
+        this.store.state.pet.hunger = Math.max(0, (this.store.state.pet.hunger || 20) - 10);
+        this.store.saveState();
+        this.renderTopBar();
+      } else {
+        // Daily limit already exceeded
+        rewardCoins = 0;
+        rewardJoy = 0;
+        g.isPractice = true;
+      }
+    }
 
-    document.getElementById('add-task-modal').classList.remove('active');
+    if (window.soundEngine) {
+      window.soundEngine.playSparkle();
+    }
+
+    if (window.petManager) {
+      window.petManager.say('sip... sip... delicious!\nmy stamina is fully restored! :3c');
+    }
+
+    g.step = 4;
+    this.renderCoffeeModal();
+    if (!g.isPractice && this.store.state.coffeeDaily.cooldownUntil > Date.now()) {
+      this.startCoffeeCooldown();
+    }
+  }
+
+  closeCoffeeModal() {
+    this._clearCoffeeTimers();
+    const modal = document.getElementById('coffee-mini-game-modal');
+    if (modal) modal.classList.remove('active');
+  }
+
+  // --------------------------------------------------------------------------
+  // DAILY MOTIVATIONAL ENCOURAGEMENT (SECTION 25)
+  // --------------------------------------------------------------------------
+  getDailyMotivation() {
+    const today = new Date().toISOString().split('T')[0];
+    if (this.store.state.dailyMotivation && this.store.state.dailyMotivation.date === today && this.store.state.dailyMotivation.text) {
+      return this.store.state.dailyMotivation.text;
+    }
+    const pool = [
+      "Small steps still move you forward.",
+      "You do not have to finish everything today. Just begin with one thing.",
+      "Rest is part of progress, too.",
+      "A little focus today is a gift to your future self.",
+      "Progress is not a race. Keep growing at your own pace.",
+      "Every minute of study is a seed planted for tomorrow.",
+      "Be proud of how hard you are trying today.",
+      "Take a deep breath. You are doing much better than you realize.",
+      "Consistency beats intensity every single day.",
+      "Honor your energy today. Even quiet progress counts."
+    ];
+    let hash = 0;
+    for (let i = 0; i < today.length; i++) {
+      hash = ((hash << 5) - hash) + today.charCodeAt(i);
+      hash |= 0;
+    }
+    const idx = Math.abs(hash) % pool.length;
+    const text = pool[idx];
+    this.store.state.dailyMotivation = { date: today, text: text };
+    this.store.saveState();
+    return text;
+  }
+
+  rotateDailyMotivation() {
+    const pool = [
+      "Small steps still move you forward.",
+      "You do not have to finish everything today. Just begin with one thing.",
+      "Rest is part of progress, too.",
+      "A little focus today is a gift to your future self.",
+      "Progress is not a race. Keep growing at your own pace.",
+      "Every minute of study is a seed planted for tomorrow.",
+      "Be proud of how hard you are trying today.",
+      "Take a deep breath. You are doing much better than you realize.",
+      "Consistency beats intensity every single day.",
+      "Honor your energy today. Even quiet progress counts."
+    ];
+    const current = this.getDailyMotivation();
+    const available = pool.filter(p => p !== current);
+    const chosen = available[Math.floor(Math.random() * available.length)];
+    const today = new Date().toISOString().split('T')[0];
+    this.store.state.dailyMotivation = { date: today, text: chosen };
+    this.store.saveState();
     this.renderAll();
-    window.petManager.say('sip... sip... delicious!\nmy stamina is fully restored! :3c');
-    this.showToast('Cozy Drink Brewed! ☕', '+15 Study Coins, Happiness Restored!', 'coin');
+  }
+
+  // --------------------------------------------------------------------------
+  // LOCATION WEATHER OPT-IN & AMBIENCE (SECTION 26)
+  // --------------------------------------------------------------------------
+  requestLocationWeather() {
+    if (!navigator.geolocation) {
+      this.showToast('Geolocation Unavailable', 'Using cozy ambient weather instead.', 'info');
+      return;
+    }
+    this.showToast('Requesting Weather 🌤️', 'Please allow location permission in your browser...', 'info');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = Math.round(pos.coords.latitude * 10) / 10;
+        const lon = Math.round(pos.coords.longitude * 10) / 10;
+        this.store.state.user.weatherOptIn = true;
+        this.store.state.user.weatherLocation = { lat, lon, label: 'Local Region' };
+        this.store.saveState();
+        this.renderAll();
+        this.showToast('Local Weather Enabled! 🌿', 'Showing ambient weather matching your region.', 'achievement');
+      },
+      (err) => {
+        console.warn('Geolocation denied or timed out:', err);
+        this.store.state.user.weatherOptIn = false;
+        this.store.saveState();
+        this.renderAll();
+        this.showToast('Location Unset', 'Switched to aesthetic ambient weather.', 'info');
+      },
+      { timeout: 8000 }
+    );
+  }
+
+  clearLocationWeather() {
+    this.store.state.user.weatherOptIn = false;
+    delete this.store.state.user.weatherLocation;
+    this.store.saveState();
+    this.renderAll();
+    this.showToast('Weather Reset', 'Location cleared. Using cozy ambient weather.', 'info');
+  }
+
+  setAmbientWeather(weatherType) {
+    if (window.soundEngine) {
+      window.soundEngine.setWeatherLayer(weatherType);
+    }
+    this.store.state.user.ambientWeather = weatherType;
+    this.store.saveState();
+    this.renderAll();
   }
 
   // --------------------------------------------------------------------------
@@ -1281,7 +2259,7 @@ rest your eyes
             </select>
           </div>
           <div style="display: flex; gap: 10px;">
-            <button class="btn btn-outline" onclick="window.academicCalendar.showAddEventModal()">Calendar 📅</button>
+            <button class="btn btn-outline" onclick="window.app.navigateTo('calendar')">Calendar 📅</button>
             <button class="btn btn-primary" onclick="window.app.showAddTaskModal()">+ Add New Task 📝</button>
           </div>
         </div>
@@ -1313,6 +2291,7 @@ rest your eyes
                 <div class="task-footer">
                   <div class="task-deadline"><span>📅 ${t.deadline ? t.deadline.split('T')[0] : 'No deadline'}</span></div>
                   <div class="task-actions">
+                    <button class="btn btn-outline btn-sm" onclick="window.app.showEditTaskModal('${t.id}')" title="Edit Task & Deadline">✏️</button>
                     <button class="btn btn-outline btn-sm" onclick="window.taskManager.showTaskTimeline('${t.id}')">⏳</button>
                     <button class="btn btn-secondary btn-sm" onclick="window.taskManager.studyTask('${t.id}')">⏱️</button>
                     <button class="btn ${t.status === 'completed' ? 'btn-outline' : 'btn-primary'} btn-sm" onclick="window.taskManager.toggleTaskComplete('${t.id}')">
@@ -1327,6 +2306,10 @@ rest your eyes
         </div>
       </div>
     `;
+  }
+
+  getViewCalendar() {
+    return `<div id="calendar-container" class="calendar-page-wrapper"></div>`;
   }
 
   getViewPetEvolution() {
@@ -1373,9 +2356,6 @@ rest your eyes
               <div style="height: 100%; background: linear-gradient(90deg, #F3D58A, #D98D72); border-radius: 99px; width: ${Math.min(100, Math.round((pet.exp / pet.maxExp) * 100))}%;"></div>
             </div>
             <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap;">
-              <button class="btn btn-outline btn-sm" onclick="window.app.showEvolutionReferenceModal('${refImgPath}', '${species.name}')">
-                View Official Reference Sheet 📜
-              </button>
               <button class="btn btn-primary btn-sm" onclick="window.app.showRenameModal()">
                 Rename Companion ✏️
               </button>
@@ -1420,20 +2400,9 @@ rest your eyes
     `;
   }
 
+  // Shop & Inventory Dual-Tab View per Section 20
   getViewShop() {
-    return `
-      <div>
-        <div class="shop-tabs">
-          <button class="shop-tab-btn ${window.shopManager.currentCategory === 'all' ? 'active' : ''}" onclick="window.shopManager.currentCategory = 'all'; window.app.renderCurrentView();">All Items</button>
-          <button class="shop-tab-btn ${window.shopManager.currentCategory === 'food' ? 'active' : ''}" onclick="window.shopManager.currentCategory = 'food'; window.app.renderCurrentView();">Pet Food 🍓</button>
-          <button class="shop-tab-btn ${window.shopManager.currentCategory === 'hat' ? 'active' : ''}" onclick="window.shopManager.currentCategory = 'hat'; window.app.renderCurrentView();">Hats & Caps 🎓</button>
-          <button class="shop-tab-btn ${window.shopManager.currentCategory === 'clothing' ? 'active' : ''}" onclick="window.shopManager.currentCategory = 'clothing'; window.app.renderCurrentView();">Clothing 🧣</button>
-          <button class="shop-tab-btn ${window.shopManager.currentCategory === 'furniture' ? 'active' : ''}" onclick="window.shopManager.currentCategory = 'furniture'; window.app.renderCurrentView();">Decor & Furniture 🪴</button>
-          <button class="shop-tab-btn ${window.shopManager.currentCategory === 'background' ? 'active' : ''}" onclick="window.shopManager.currentCategory = 'background'; window.app.renderCurrentView();">Room Themes 🌌</button>
-        </div>
-        <div class="shop-grid">${window.shopManager.renderShopGrid()}</div>
-      </div>
-    `;
+    return window.shopManager.renderView();
   }
 
   getViewQuests() {
@@ -1550,10 +2519,12 @@ rest your eyes
     });
   }
 
-  showAddTaskModal() {
+  showAddTaskModal(prefilledDate = null) {
     const modal = document.getElementById('add-task-modal');
     if (!modal) return;
-    const defaultDate = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 16);
+    const defaultDate = prefilledDate
+      ? `${prefilledDate}T23:59`
+      : new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 16);
 
     modal.innerHTML = `
       <div class="modal-card">
@@ -1611,6 +2582,70 @@ rest your eyes
       subtasks: subtasks
     });
     document.getElementById('add-task-modal').classList.remove('active');
+  }
+
+  showEditTaskModal(taskId) {
+    const task = (this.store.state.tasks || []).find(t => t.id === taskId);
+    if (!task) return;
+    const modal = document.getElementById('add-task-modal');
+    if (!modal) return;
+    const deadlineVal = task.deadline ? task.deadline.slice(0, 16) : '';
+
+    modal.innerHTML = `
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Edit Academic Task ✏️</h3>
+          <button class="modal-close-btn" onclick="document.getElementById('add-task-modal').classList.remove('active');">✕</button>
+        </div>
+        <form onsubmit="event.preventDefault(); window.app.handleEditTaskSubmit(this, '${task.id}');">
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div>
+              <label style="font-weight: 700; font-size: 0.85rem; color: var(--color-forest-dark);">Task Title</label>
+              <input type="text" name="title" required value="${task.title.replace(/"/g, '&quot;')}" style="width: 100%; margin-top: 4px;">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+              <div><label style="font-weight: 700; font-size: 0.85rem; color: var(--color-forest-dark);">Subject</label><input type="text" name="subject" required value="${(task.subject || '').replace(/"/g, '&quot;')}" style="width: 100%; margin-top: 4px;"></div>
+              <div>
+                <label style="font-weight: 700; font-size: 0.85rem; color: var(--color-forest-dark);">Category</label>
+                <select name="category" style="width: 100%; margin-top: 4px;">
+                  <option value="Assignment" ${task.category === 'Assignment' ? 'selected' : ''}>Assignment</option>
+                  <option value="Exam" ${task.category === 'Exam' ? 'selected' : ''}>Exam Prep</option>
+                  <option value="Reading" ${task.category === 'Reading' ? 'selected' : ''}>Reading</option>
+                  <option value="Project" ${task.category === 'Project' ? 'selected' : ''}>Project</option>
+                </select>
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+              <div><label style="font-weight: 700; font-size: 0.85rem; color: var(--color-forest-dark);">Deadline</label><input type="datetime-local" name="deadline" required value="${deadlineVal}" style="width: 100%; margin-top: 4px;"></div>
+              <div>
+                <label style="font-weight: 700; font-size: 0.85rem; color: var(--color-forest-dark);">Priority</label>
+                <select name="priority" style="width: 100%; margin-top: 4px;">
+                  <option value="urgent" ${task.priority === 'urgent' ? 'selected' : ''}>Urgent 🔴</option>
+                  <option value="high" ${task.priority === 'high' ? 'selected' : ''}>High 🟠</option>
+                  <option value="medium" ${task.priority === 'medium' ? 'selected' : ''}>Medium 🟡</option>
+                  <option value="low" ${task.priority === 'low' ? 'selected' : ''}>Low 🟢</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top: 8px;">Save Task Changes 🌿</button>
+          </div>
+        </form>
+      </div>
+    `;
+    modal.classList.add('active');
+  }
+
+  handleEditTaskSubmit(form, taskId) {
+    const formData = new FormData(form);
+    window.taskManager.updateTask(taskId, {
+      title: formData.get('title').trim(),
+      subject: formData.get('subject').trim(),
+      category: formData.get('category'),
+      deadline: formData.get('deadline'),
+      priority: formData.get('priority')
+    });
+    document.getElementById('add-task-modal').classList.remove('active');
+    this.showToast('Task Updated 📝', 'Task & calendar synced!', 'info');
   }
 
   quickFeed() {
@@ -1817,7 +2852,7 @@ rest your eyes
     this.store.state.pet.stage = 'egg';
     this.store.state.pet.level = 1;
     this.store.state.pet.exp = 0;
-    this.store.state.pet.maxExp = 100;
+    this.store.state.pet.maxExp = window.petManager ? window.petManager.getExpNeeded(1) : 100;
     this.store.state.pet.isHatched = false;
     this.store.state.pet.equipped = { head: null, neck: null, body: null, back: null, special: null };
     this.store.saveState();
@@ -1897,6 +2932,7 @@ rest your eyes
 }
 
 // Global Application Instance
+window.StudyPetApp = StudyPetApp;
 window.addEventListener('DOMContentLoaded', () => {
   window.app = new StudyPetApp();
 });
