@@ -1356,103 +1356,146 @@ rest your eyes
     }, 35);
   }
 
-startCoffeeCooldown() {
+  startCoffeeCooldown() {
     if (this.coffeeCooldownTimer) {
-        clearInterval(this.coffeeCooldownTimer);
-        this.coffeeCooldownTimer = null;
+      clearInterval(this.coffeeCooldownTimer);
+      this.coffeeCooldownTimer = null;
     }
 
     const updateDisplay = () => {
-        const daily = this._ensureCoffeeDailyState();
-        const remaining = Math.max(
-            0,
-            Math.ceil((daily.cooldownUntil - Date.now()) / 1000)
-        );
+      const daily = this._ensureCoffeeDailyState();
+      const remaining = Math.max(
+        0,
+        Math.ceil((daily.cooldownUntil - Date.now()) / 1000)
+      );
 
-        const el = document.getElementById('coffee-cooldown-display');
+      const el = document.getElementById('coffee-cooldown-display');
 
-        if (el) {
-            const mm = String(Math.floor(remaining / 60)).padStart(2, '0');
-            const ss = String(remaining % 60).padStart(2, '0');
-            el.textContent = `Available again in ${mm}:${ss}`;
-        }
+      if (el) {
+        const mm = String(Math.floor(remaining / 60)).padStart(2, '0');
+        const ss = String(remaining % 60).padStart(2, '0');
+        el.textContent = `Available again in ${mm}:${ss}`;
+      }
 
-        if (remaining <= 0) {
-            clearInterval(this.coffeeCooldownTimer);
-            this.coffeeCooldownTimer = null;
+      if (remaining <= 0) {
+        clearInterval(this.coffeeCooldownTimer);
+        this.coffeeCooldownTimer = null;
 
-            if (!this.coffeeGame) return;
+        if (!this.coffeeGame) return;
 
-            if (this.coffeeGame.step === 'cooldown') {
-                if (daily.count >= 3) {
-                    this.coffeeGame.step = 'exhausted';
-                } else {
-                    this.coffeeGame.step = 1;
-                    this.coffeeGame.grindStopped = false;
-                    this.coffeeGame.grindVal = 10;
-                    this.coffeeGame.grindDir = 1;
-                }
+        if (this.coffeeGame.step === 'cooldown') {
+          if (daily.count >= 3) {
+            this.coffeeGame.step = 'exhausted';
+          } else {
+            this.coffeeGame.step = 1;
+            this.coffeeGame.grindStopped = false;
+            this.coffeeGame.grindVal = 10;
+            this.coffeeGame.grindDir = 1;
+          }
 
-                if (
-                    document.getElementById('coffee-mini-game-modal')
-                    ?.classList.contains('active')
-                ) {
-                    this.renderCoffeeModal();
+          if (
+            document.getElementById('coffee-mini-game-modal')
+              ?.classList.contains('active')
+          ) {
+            this.renderCoffeeModal();
 
-                    if (this.coffeeGame.step === 1) {
-                        this._startGrindTimer();
-                    }
-                }
-            } else if (
-                this.coffeeGame.step === 'fail' ||
-                this.coffeeGame.step === 4
-            ) {
-                if (
-                    document.getElementById('coffee-mini-game-modal')
-                    ?.classList.contains('active')
-                ) {
-                    this.renderCoffeeModal();
-                }
+            if (this.coffeeGame.step === 1) {
+              this._startGrindTimer();
             }
+          }
+        } else if (
+          this.coffeeGame.step === 'fail' ||
+          this.coffeeGame.step === 4
+        ) {
+          if (
+            document.getElementById('coffee-mini-game-modal')
+              ?.classList.contains('active')
+          ) {
+            this.renderCoffeeModal();
+          }
         }
+      }
     };
 
     updateDisplay();
     this.coffeeCooldownTimer = setInterval(updateDisplay, 1000);
-}
+  }
+
   renderCoffeeCupSvg(drinkType, fillPct = 100) {
-    let cupColor = '#6D28D9';
-    let handleColor = '#4C1D95';
+    let cupColor = '#8B5A3C';
+    let handleColor = '#5C3525';
     let liquidColor = '#3B1C10';
-    let foamColor = '#F4E8C1';
+    let foamColor = '#D6B98C';
+    let topping = '';
 
     if (drinkType === 'matcha') {
-      cupColor = '#4E8D5B';
-      handleColor = '#2D5A3A';
-      liquidColor = '#5B8C5A';
-      foamColor = '#D1FAE5';
-    } else if (drinkType === 'boba') {
-      cupColor = '#D98D72';
-      handleColor = '#A9563E';
-      liquidColor = '#B45309';
-      foamColor = '#FEF3C7';
+      cupColor = '#78A878';
+      handleColor = '#3D7048';
+      liquidColor = '#7FAF65';
+      foamColor = '#DDF0C8';
+
+      topping = `
+        <circle cx="32" cy="39" r="2" fill="#4D7C3B"/>
+        <circle cx="43" cy="37" r="2" fill="#4D7C3B"/>
+        <circle cx="49" cy="42" r="1.5" fill="#4D7C3B"/>
+      `;
+    } else if (drinkType === 'chai' || drinkType === 'boba') {
+      cupColor = '#D99A63';
+      handleColor = '#A65F35';
+      liquidColor = '#C17A3D';
+      foamColor = '#F8D9A5';
+
+      topping = `
+        <circle cx="31" cy="40" r="3" fill="#5B3524"/>
+        <circle cx="40" cy="43" r="3" fill="#5B3524"/>
+        <circle cx="49" cy="39" r="3" fill="#5B3524"/>
+        <path d="M34 34 L46 30" stroke="#8B4513" stroke-width="2.5" stroke-linecap="round"/>
+      `;
+    } else {
+      topping = `
+        <ellipse cx="34" cy="39" rx="5" ry="2" fill="#6B351E" opacity="0.8"/>
+        <ellipse cx="46" cy="42" rx="4" ry="2" fill="#6B351E" opacity="0.8"/>
+      `;
     }
 
-    const fillY = 28 + (40 * (1 - Math.min(100, Math.max(0, fillPct)) / 100));
-    const fillH = 40 * (Math.min(100, Math.max(0, fillPct)) / 100);
+    const safeFill = Math.min(100, Math.max(0, fillPct));
+    const fillY = 28 + (40 * (1 - safeFill / 100));
+    const fillH = 40 * (safeFill / 100);
 
     return `
-      <svg width="90" height="90" viewBox="0 0 80 80">
-        <rect x="18" y="25" width="44" height="42" rx="6" fill="${cupColor}" stroke="#000" stroke-width="2.5"/>
-        <path d="M62 35 C74 35 74 55 62 55" stroke="${handleColor}" stroke-width="4.5" fill="none"/>
-        <clipPath id="cup-clip">
-          <rect x="20" y="27" width="40" height="38" rx="4"/>
-        </clipPath>
-        <g clip-path="url(#cup-clip)">
-          <rect x="20" y="${fillY}" width="40" height="${fillH}" fill="${liquidColor}"/>
-          ${fillPct > 20 ? `<ellipse cx="40" cy="${fillY + 2}" rx="18" ry="4" fill="${foamColor}" opacity="0.8"/>` : ''}
+      <svg width="110" height="110" viewBox="0 0 80 80">
+        <defs>
+          <clipPath id="cup-clip-${drinkType}">
+            <rect x="20" y="27" width="40" height="38" rx="4"/>
+          </clipPath>
+        </defs>
+
+        <path d="M62 35 C74 35 74 55 62 55"
+          stroke="${handleColor}" stroke-width="5" fill="none"/>
+
+        <rect x="18" y="25" width="44" height="42" rx="6"
+          fill="${cupColor}" stroke="#000" stroke-width="2.5"/>
+
+        <g clip-path="url(#cup-clip-${drinkType})">
+          <rect x="20" y="${fillY}" width="40" height="${fillH}"
+            fill="${liquidColor}"/>
+
+          ${safeFill > 20 ? `
+            <ellipse cx="40" cy="${fillY + 2}" rx="18" ry="4"
+              fill="${foamColor}" opacity="0.95"/>
+            ${topping}
+          ` : ''}
         </g>
-        <ellipse cx="40" cy="27" rx="20" ry="7" fill="none" stroke="#222" stroke-width="2"/>
+
+        <ellipse cx="40" cy="27" rx="20" ry="7"
+          fill="none" stroke="#222" stroke-width="2"/>
+
+        <path d="M27 18 Q23 12 28 8"
+          stroke="#9CA3AF" stroke-width="1.5" fill="none" opacity="0.6"/>
+        <path d="M40 17 Q36 10 41 5"
+          stroke="#9CA3AF" stroke-width="1.5" fill="none" opacity="0.6"/>
+        <path d="M53 18 Q49 12 54 8"
+          stroke="#9CA3AF" stroke-width="1.5" fill="none" opacity="0.6"/>
       </svg>
     `;
   }
@@ -1641,8 +1684,8 @@ startCoffeeCooldown() {
           </p>
           <div style="background: #fff; border: 1px solid #FECACA; border-radius: 6px; padding: 10px; margin-bottom: 12px; font-size: 0.84rem; color: #7F1D1D;">
             ${g.isPractice
-              ? '<strong>Practice Mode:</strong> No coins awarded and no daily attempt deducted.'
-              : `<strong>No coins awarded.</strong> 1 daily attempt used. Daily Rewards remaining: <strong>${rewardsAvailable}/3</strong>.`}
+          ? '<strong>Practice Mode:</strong> No coins awarded and no daily attempt deducted.'
+          : `<strong>No coins awarded.</strong> 1 daily attempt used. Daily Rewards remaining: <strong>${rewardsAvailable}/3</strong>.`}
           </div>
           ${failCooldownHtml}
           <div style="display: flex; gap: 10px;">
@@ -1796,7 +1839,7 @@ startCoffeeCooldown() {
             <span style="font-size: 1.3rem;">☕</span>
             <span style="font-size: 0.8rem; font-weight: 700;">Dark Roast</span>
           </button>
-          <button class="coffee-choice-btn ${g.drink === 'boba' ? 'selected' : ''}" onclick="window.app.selectCoffeeDrink('boba')">
+          <button class="coffee-choice-btn ${g.drink === 'chai' ? 'selected' : ''}" onclick="window.app.selectCoffeeDrink('chai')">
             <span style="font-size: 1.3rem;">🧋</span>
             <span style="font-size: 0.8rem; font-weight: 700;">Warm Chai</span>
           </button>
@@ -1893,9 +1936,9 @@ startCoffeeCooldown() {
     this.coffeeGame.grindAccuracy = accuracy;
     this.coffeeGame.grindSuccess = inZone;
 
-if (window.soundEngine && typeof window.soundEngine.playClick === 'function') {
-    window.soundEngine.playClick();
-}
+    if (window.soundEngine && typeof window.soundEngine.playClick === 'function') {
+      window.soundEngine.playClick();
+    }
 
     if (inZone) {
       // SUCCESS — proceed to pour step
@@ -1955,9 +1998,9 @@ if (window.soundEngine && typeof window.soundEngine.playClick === 'function') {
       const dist = Math.abs(g.pourVal - 82.5);
       const accuracy = Math.max(10, Math.min(100, Math.round(100 - (dist * 2.8))));
       g.pourAccuracy = accuracy;
-    if (window.soundEngine && typeof window.soundEngine.playClick === 'function') {
-    window.soundEngine.playClick();
-}
+      if (window.soundEngine && typeof window.soundEngine.playClick === 'function') {
+        window.soundEngine.playClick();
+      }
 
       this.showToast('Pour Finished! 🫖', `Fill: ${g.pourVal}% (Accuracy: ${accuracy}%)`, 'info');
       g.step = 3;
@@ -2356,12 +2399,12 @@ if (window.soundEngine && typeof window.soundEngine.playClick === 'function') {
     return `<div id="calendar-container" class="calendar-page-wrapper"></div>`;
   }
 
+
   getViewPetEvolution() {
     const pet = this.store.state.pet;
     const species = PET_SPECIES_DATA[pet.species] || PET_SPECIES_DATA.aconite_cat;
     const stages = ['egg', 'baby', 'young', 'teen', 'adult', 'mythical'];
     const currentStageInfo = species.stages[pet.stage] || { name: pet.stage, desc: '' };
-    const refImgPath = `assets/${pet.species === 'florapup' ? 'florapup' : pet.species === 'lunafox' ? 'lunapurr' : 'aconite-kitty'}-evolution-reference.jpg`;
 
     return `
       <div style="display: flex; flex-direction: column; gap: 24px;">
@@ -2375,13 +2418,19 @@ if (window.soundEngine && typeof window.soundEngine.playClick === 'function') {
                 ${species.affinity}
               </span>
             </div>
-            <h2 style="font-size: 2rem; color: var(--color-forest-dark);">${pet.name} <span style="font-size: 1.2rem; font-weight: 600; color: #8B5CF6;">(${species.name})</span></h2>
+
+            <h2 style="font-size: 2rem; color: var(--color-forest-dark);">
+              ${pet.name} <span style="font-size: 1.2rem; font-weight: 600; color: #8B5CF6;">(${species.name})</span>
+            </h2>
+
             <div style="font-weight: 700; color: #6D28D9; font-size: 1rem; margin-top: 4px;">
               Current Form: ${currentStageInfo.name}
             </div>
+
             <p style="color: var(--color-muted-text); margin-top: 6px; font-size: 0.95rem; line-height: 1.5;">
               ${currentStageInfo.desc}
             </p>
+
             <div style="display: flex; gap: 20px; margin-top: 18px;">
               <div>
                 <div style="font-size: 0.75rem; font-weight: 700; color: var(--color-muted-text);">GROWTH STAGE</div>
@@ -2396,15 +2445,18 @@ if (window.soundEngine && typeof window.soundEngine.playClick === 'function') {
                 <div style="font-size: 1.2rem; font-weight: 800; color: #B7791F;">${pet.exp} / ${pet.maxExp} EXP</div>
               </div>
             </div>
+
             <div style="width: 100%; height: 10px; background: var(--color-border-subtle); border-radius: 99px; margin-top: 14px; overflow: hidden;">
               <div style="height: 100%; background: linear-gradient(90deg, #F3D58A, #D98D72); border-radius: 99px; width: ${Math.min(100, Math.round((pet.exp / pet.maxExp) * 100))}%;"></div>
             </div>
+
             <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap;">
               <button class="btn btn-primary btn-sm" onclick="window.app.showRenameModal()">
                 Rename Companion ✏️
               </button>
             </div>
           </div>
+
           <div style="width: 200px; height: 200px; display: flex; align-items: center; justify-content: center; background: #141B33; border-radius: var(--radius-xl); border: 2px dashed var(--color-border); padding: 10px;">
             ${window.petManager.renderPetSVG()}
           </div>
@@ -2415,6 +2467,7 @@ if (window.soundEngine && typeof window.soundEngine.playClick === 'function') {
             <div class="card-title"><span class="card-title-icon">🌳</span> Evolutionary Journey (${species.name})</div>
             <span style="font-size: 0.8rem; color: var(--color-muted-text);">Unlock Levels: Lvl 1, 2, 3, 6, 10, 15</span>
           </div>
+
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px;">
             ${stages.map((st, index) => {
       const isPastOrCurrent = stages.indexOf(pet.stage) >= index;
@@ -2423,18 +2476,62 @@ if (window.soundEngine && typeof window.soundEngine.playClick === 'function') {
       const reqLvl = PET_EVOLUTION_LEVELS.find(l => l.stage === st)?.level || 1;
 
       return `
-                <div style="background: ${isCurrent ? 'var(--color-sage-soft)' : 'var(--color-white)'}; border: 2px solid ${isCurrent ? 'var(--color-forest)' : 'var(--color-border)'}; border-radius: var(--radius-md); padding: 14px; text-align: center; opacity: ${isPastOrCurrent ? '1' : '0.45'}; transition: all 0.2s;">
+                <div style="
+                  background: ${isCurrent ? 'var(--color-sage-soft)' : 'var(--color-white)'};
+                  border: 2px solid ${isCurrent ? 'var(--color-forest)' : 'var(--color-border)'};
+                  border-radius: var(--radius-md);
+                  padding: 14px;
+                  text-align: center;
+                  opacity: 1;
+                  transition: all 0.2s;
+                ">
                   <div style="font-size: 0.72rem; font-weight: 800; color: ${isCurrent ? 'var(--color-forest-dark)' : 'var(--color-muted-text)'}; margin-bottom: 6px;">
                     LEVEL ${reqLvl} ${isCurrent ? '• CURRENT' : ''}
                   </div>
-                  <div style="width: 80px; height: 80px; margin: 0 auto 8px auto;">
-                    ${window.petManager.renderPetSVG(pet.species, st)}
-                  </div>
-                  <div style="font-weight: 700; font-size: 0.88rem; color: var(--color-forest-dark); line-height: 1.2;">${stInfo.name}</div>
-                  <div style="font-size: 0.72rem; color: var(--color-muted-text); text-transform: uppercase; margin-top: 2px;">Stage ${index + 1}: ${st}</div>
-                  <div style="font-size: 0.72rem; color: var(--color-dark-text); margin-top: 6px; line-height: 1.3;">
-                    ${stInfo.desc}
-                  </div>
+
+                  ${isPastOrCurrent ? `
+                    <div style="width: 80px; height: 80px; margin: 0 auto 8px auto;">
+                      ${window.petManager.renderPetSVG(pet.species, st)}
+                    </div>
+
+                    <div style="font-weight: 700; font-size: 0.88rem; color: var(--color-forest-dark); line-height: 1.2;">
+                      ${stInfo.name}
+                    </div>
+
+                    <div style="font-size: 0.72rem; color: var(--color-muted-text); text-transform: uppercase; margin-top: 2px;">
+                      Stage ${index + 1}: ${st}
+                    </div>
+
+                    <div style="font-size: 0.72rem; color: var(--color-dark-text); margin-top: 6px; line-height: 1.3;">
+                      ${stInfo.desc}
+                    </div>
+                  ` : `
+                    <div style="
+                      width: 80px;
+                      height: 80px;
+                      margin: 0 auto 8px auto;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      background: #F1F0FA;
+                      border-radius: 16px;
+                      border: 2px dashed #C4B5FD;
+                    ">
+                      <span style="font-size: 2.2rem;">🔒</span>
+                    </div>
+
+                    <div style="font-weight: 700; font-size: 0.88rem; color: #8B5CF6;">
+                      ???
+                    </div>
+
+                    <div style="font-size: 0.72rem; color: var(--color-muted-text); text-transform: uppercase; margin-top: 2px;">
+                      Stage ${index + 1}: Locked
+                    </div>
+
+                    <div style="font-size: 0.72rem; color: var(--color-dark-text); margin-top: 6px;">
+                      Unlock at Level ${reqLvl}
+                    </div>
+                  `}
                 </div>
               `;
     }).join('')}
@@ -2692,9 +2789,9 @@ if (window.soundEngine && typeof window.soundEngine.playClick === 'function') {
     this.showToast('Task Updated 📝', 'Task & calendar synced!', 'info');
   }
 
-quickFeed() {
+  quickFeed() {
     window.petManager.feedPet();
-}
+  }
   showToast(title, desc, type = 'default') {
     const container = document.getElementById('toast-container');
     if (!container) return;
