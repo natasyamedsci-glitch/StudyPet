@@ -906,17 +906,57 @@ class PetManager {
     this.playPetFeedback('bounce', '❤️', 'pet');
   }
 
-  feedPet(foodItem) {
+feedPet(foodItem) {
+    const inventory = this.store.state.inventory || [];
+
+    // Menerima format makanan dari Shop maupun starter inventory
+    const isAvailableFood = (item) =>
+        (item.category === 'food' || item.type === 'food') &&
+        Number(item.count || 0) > 0;
+
+    // Cari makanan berdasarkan ID, atau pilih makanan pertama yang tersedia
+    const availableFood = foodItem
+        ? inventory.find(item =>
+            item.id === foodItem.id && isAvailableFood(item)
+        )
+        : inventory.find(isAvailableFood);
+
+    // Cegah feeding jika stok benar-benar kosong
+    if (!availableFood) {
+        if (window.app) {
+            window.app.showToast(
+                'No Food Available! 🍽️',
+                'Buy some food from the Shop before feeding your pet.',
+                'warning'
+            );
+        }
+        return false;
+    }
+
+    // Ambil data nutrisi dari katalog Shop
+    const foodData = foodItem ||
+        (window.shopManager?.getCatalogItem(availableFood.id)) ||
+        availableFood;
+
+    // Kurangi stok SATU kali
+    availableFood.count = Number(availableFood.count) - 1;
+
+    if (availableFood.count <= 0) {
+        this.store.state.inventory =
+            inventory.filter(item => item !== availableFood);
+    }
+
     this.isDrinking = true;
 
     setTimeout(() => {
-      this.isDrinking = false;
-      if (window.app) window.app.renderAll();
+        this.isDrinking = false;
+        if (window.app) window.app.renderAll();
     }, 1200);
 
-    const hungerReduce = (foodItem && foodItem.hungerRestore) || 30;
-    const energyGain = (foodItem && foodItem.energyRestore) || 15;
-    const joyGain = (foodItem && foodItem.joyRestore) || 8;
+    // Terapkan efek makanan
+    const hungerReduce = Number(foodData.hungerRestore ?? 30);
+    const energyGain = Number(foodData.energyRestore ?? 15);
+    const joyGain = Number(foodData.joyRestore ?? 8);
 
     this.pet.hunger = Math.max(0, (this.pet.hunger || 0) - hungerReduce);
     this.pet.happiness = Math.min(100, (this.pet.happiness || 80) + joyGain);
@@ -924,13 +964,23 @@ class PetManager {
     this.pet.bond = Math.min(100, (this.pet.bond !== undefined ? this.pet.bond : 20) + 2);
     this.pet.totalInteractions = (this.pet.totalInteractions || 0) + 1;
     this.pet.mood = this.getDerivedMood();
+
     this.store.saveState();
 
     if (window.soundEngine) window.soundEngine.playSparkle();
 
     this.playPetFeedback('bounce', '☕', 'feed');
-  }
 
+    if (window.app) {
+        window.app.showToast(
+            'Yummy! 🥐',
+            `${foodData.name || availableFood.name} has been served to your pet!`,
+            'success'
+        );
+    }
+
+    return true;
+}
   playWithPet() {
     this.pet.energy = Math.max(0, (this.pet.energy || 80) - 10);
     this.pet.happiness = Math.min(100, (this.pet.happiness || 80) + 15);

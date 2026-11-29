@@ -215,6 +215,9 @@ class ShopManager {
     return this.store.state.inventory || [];
   }
 
+  getCatalogItem(itemId) {
+    return SHOP_CATALOG.find(item => item.id === itemId) || null;
+  }
   isItemPurchased(itemId) {
     return this.inventory.some(i => i.id === itemId);
   }
@@ -303,31 +306,30 @@ class ShopManager {
       return;
     } else if (item.category === 'furniture') {
       if (!pet.roomDecor) pet.roomDecor = [];
+
       if (pet.roomDecor.includes(itemId)) {
         pet.roomDecor = pet.roomDecor.filter(d => d !== itemId);
-        if (window.app) window.app.showToast('Furniture Stored', `Removed "${item.name}" from your room.`, 'default');
+        if (window.app) {
+          window.app.showToast('Furniture Stored', `Removed "${item.name}" from your room.`, 'default');
+        }
       } else {
         pet.roomDecor.push(itemId);
-        if (window.app) window.app.showToast('Furniture Placed ✨', `Placed "${item.name}" in your study room!`, 'achievement');
+        if (window.app) {
+          window.app.showToast('Furniture Placed ✨', `Placed "${item.name}" in your study room!`, 'achievement');
+        }
       }
+
       this.store.saveState();
       if (window.soundEngine) window.soundEngine.playSparkle();
       if (window.app) window.app.renderAll();
       return;
+
     } else if (item.category === 'food') {
-      // Feed to pet!
+      // Feed pet; feedPet handles inventory reduction
       if (window.petManager) {
-        window.petManager.feedPet(item);
-        const invItem = this.inventory.find(i => i.id === itemId);
-        if (invItem) {
-          invItem.count = (invItem.count || 1) - 1;
-          if (invItem.count <= 0) {
-            this.store.state.inventory = this.inventory.filter(i => i.id !== itemId);
-          }
-        }
-        this.store.saveState();
-        if (window.app) {
-          window.app.showToast('Treated Companion! 🍰', `Fed ${item.name} to ${pet.name}!`, 'coin');
+        const success = window.petManager.feedPet(item);
+
+        if (success && window.app) {
           window.app.renderAll();
         }
       }
@@ -440,11 +442,11 @@ class ShopManager {
               <button class="btn btn-primary btn-sm" style="margin-top: 10px;" onclick="window.shopManager.switchTab('shop')">Open Shop</button>
             </div>
           ` : items.map(invItem => {
-            const catalogItem = SHOP_CATALOG.find(c => c.id === invItem.id) || invItem;
-            const isEquipped = this.isItemEquipped(invItem.id);
-            const countLabel = (invItem.count && invItem.count > 1) ? ` (x${invItem.count})` : '';
+      const catalogItem = SHOP_CATALOG.find(c => c.id === invItem.id) || invItem;
+      const isEquipped = this.isItemEquipped(invItem.id);
+      const countLabel = (invItem.count && invItem.count > 1) ? ` (x${invItem.count})` : '';
 
-            return `
+      return `
               <div class="shop-item-card" style="${isEquipped ? 'border: 2px solid #8B5CF6; background: #FAF5FF;' : ''}">
                 <span class="badge" style="position: absolute; top: 12px; left: 12px; font-size: 0.65rem;">
                   ${catalogItem.rarity ? catalogItem.rarity.toUpperCase() : 'OWNED'}
@@ -475,7 +477,7 @@ class ShopManager {
                 </div>
               </div>
             `;
-          }).join('')}
+    }).join('')}
         </div>
       </div>
     `;

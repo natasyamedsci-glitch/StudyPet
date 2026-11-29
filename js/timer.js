@@ -62,31 +62,40 @@ class StudyTimer {
   }
 
   setCustomMinutes(customMin) {
-    const mins = Math.max(10, Math.min(180, parseInt(customMin || 30, 10)));
+    const parsed = parseInt(customMin, 10);
+    const mins = Number.isFinite(parsed)
+      ? Math.max(1, Math.min(180, parsed))
+      : 30;
+
     this.customMinutes = mins;
     this.targetSeconds = mins * 60;
     this.remainingSeconds = this.targetSeconds;
     this.elapsedSeconds = 0;
+
     this.updateDisplay();
   }
-
   setMode(newMode) {
     if (this.state === 'running') {
       if (!confirm('Switching modes will reset your current active focus session. Continue?')) {
         return;
       }
     }
+
     this.resetTimer();
     this.mode = newMode;
 
     if (newMode === 'pomodoro') {
       this.targetSeconds = (this.store.state.user.pomodoroStudyMin || 25) * 60;
+
     } else if (newMode === 'extended') {
       this.targetSeconds = (this.store.state.user.extendedStudyMin || 50) * 60;
+
     } else if (newMode === 'custom') {
       const inputVal = document.getElementById('custom-min-input')?.value;
-      const customMin = Math.max(10, Math.min(180, parseInt(inputVal || 30, 10)));
-      this.targetSeconds = customMin * 60;
+      const customMin = this.customMinutes || parseInt(inputVal, 10) || 30;
+
+      this.setCustomMinutes(customMin);
+
     } else if (newMode === 'stopwatch') {
       this.targetSeconds = 0;
     }
@@ -99,8 +108,12 @@ class StudyTimer {
     document.querySelectorAll('.timer-tab').forEach(tab => {
       tab.classList.toggle('active', tab.dataset.mode === newMode);
     });
-  }
 
+    // Refresh Study Room to show/hide Custom input
+    if (window.app && typeof window.app.renderCurrentView === 'function') {
+      window.app.renderCurrentView();
+    }
+  }
   startTimer() {
     if (this.state === 'running') return;
 

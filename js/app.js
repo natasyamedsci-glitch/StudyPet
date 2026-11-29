@@ -1356,40 +1356,70 @@ rest your eyes
     }, 35);
   }
 
-  startCoffeeCooldown() {
-    if (this.coffeeCooldownTimer) { clearInterval(this.coffeeCooldownTimer); this.coffeeCooldownTimer = null; }
-    const updateDisplay = () => {
-      const daily = this._ensureCoffeeDailyState();
-      const remaining = Math.max(0, Math.ceil((daily.cooldownUntil - Date.now()) / 1000));
-      const el = document.getElementById('coffee-cooldown-display');
-      if (el) {
-        const mm = String(Math.floor(remaining / 60)).padStart(2, '0');
-        const ss = String(remaining % 60).padStart(2, '0');
-        el.textContent = `Available again in ${mm}:${ss}`;
-      }
-      if (remaining <= 0) {
+startCoffeeCooldown() {
+    if (this.coffeeCooldownTimer) {
         clearInterval(this.coffeeCooldownTimer);
         this.coffeeCooldownTimer = null;
-        if (this.coffeeGame && this.coffeeGame.step === 'cooldown') {
-          if (daily.count >= 3) {
-            this.coffeeGame.step = 'exhausted';
-          } else {
-            this.coffeeGame.step = 1;
-            this.coffeeGame.grindStopped = false;
-            this.coffeeGame.grindVal = 10;
-            this.coffeeGame.grindDir = 1;
-          }
-          if (document.getElementById('coffee-mini-game-modal')?.classList.contains('active')) {
-            this.renderCoffeeModal();
-            if (this.coffeeGame.step === 1) this._startGrindTimer();
-          }
+    }
+
+    const updateDisplay = () => {
+        const daily = this._ensureCoffeeDailyState();
+        const remaining = Math.max(
+            0,
+            Math.ceil((daily.cooldownUntil - Date.now()) / 1000)
+        );
+
+        const el = document.getElementById('coffee-cooldown-display');
+
+        if (el) {
+            const mm = String(Math.floor(remaining / 60)).padStart(2, '0');
+            const ss = String(remaining % 60).padStart(2, '0');
+            el.textContent = `Available again in ${mm}:${ss}`;
         }
-      }
+
+        if (remaining <= 0) {
+            clearInterval(this.coffeeCooldownTimer);
+            this.coffeeCooldownTimer = null;
+
+            if (!this.coffeeGame) return;
+
+            if (this.coffeeGame.step === 'cooldown') {
+                if (daily.count >= 3) {
+                    this.coffeeGame.step = 'exhausted';
+                } else {
+                    this.coffeeGame.step = 1;
+                    this.coffeeGame.grindStopped = false;
+                    this.coffeeGame.grindVal = 10;
+                    this.coffeeGame.grindDir = 1;
+                }
+
+                if (
+                    document.getElementById('coffee-mini-game-modal')
+                    ?.classList.contains('active')
+                ) {
+                    this.renderCoffeeModal();
+
+                    if (this.coffeeGame.step === 1) {
+                        this._startGrindTimer();
+                    }
+                }
+            } else if (
+                this.coffeeGame.step === 'fail' ||
+                this.coffeeGame.step === 4
+            ) {
+                if (
+                    document.getElementById('coffee-mini-game-modal')
+                    ?.classList.contains('active')
+                ) {
+                    this.renderCoffeeModal();
+                }
+            }
+        }
     };
+
     updateDisplay();
     this.coffeeCooldownTimer = setInterval(updateDisplay, 1000);
-  }
-
+}
   renderCoffeeCupSvg(drinkType, fillPct = 100) {
     let cupColor = '#6D28D9';
     let handleColor = '#4C1D95';
@@ -1863,7 +1893,9 @@ rest your eyes
     this.coffeeGame.grindAccuracy = accuracy;
     this.coffeeGame.grindSuccess = inZone;
 
-    if (window.soundEngine) window.soundEngine.playButton();
+if (window.soundEngine && typeof window.soundEngine.playClick === 'function') {
+    window.soundEngine.playClick();
+}
 
     if (inZone) {
       // SUCCESS — proceed to pour step
@@ -1923,7 +1955,9 @@ rest your eyes
       const dist = Math.abs(g.pourVal - 82.5);
       const accuracy = Math.max(10, Math.min(100, Math.round(100 - (dist * 2.8))));
       g.pourAccuracy = accuracy;
-      if (window.soundEngine) window.soundEngine.playButton();
+    if (window.soundEngine && typeof window.soundEngine.playClick === 'function') {
+    window.soundEngine.playClick();
+}
 
       this.showToast('Pour Finished! 🫖', `Fill: ${g.pourVal}% (Accuracy: ${accuracy}%)`, 'info');
       g.step = 3;
@@ -2181,11 +2215,21 @@ rest your eyes
               </div>
 
               ${window.studyTimer.mode === 'custom' ? `
-                <div>
-                  <label style="font-weight: 700; font-size: 0.85rem; color: var(--color-forest-dark);">Custom Minutes (1 - 180)</label>
-                  <input type="number" id="custom-min-input" min="1" max="180" value="30" style="width: 100%; margin-top: 4px;" onchange="window.studyTimer.setMode('custom');">
-                </div>
-              ` : ''}
+    <div>
+      <label style="font-weight: 700; font-size: 0.85rem; color: var(--color-forest-dark);">
+        Custom Minutes (1 - 180)
+      </label>
+      <input
+        type="number"
+        id="custom-min-input"
+        min="1"
+        max="180"
+        value="${window.studyTimer.customMinutes || 30}"
+        style="width: 100%; margin-top: 4px;"
+        onchange="window.studyTimer.setCustomMinutes(this.value);"
+      >
+    </div>
+` : ''}
 
               <div style="background: var(--color-warm-cream-alt); padding: 12px; border-radius: var(--radius-sm); border: 1.5px solid var(--color-border-subtle);">
                 <div style="font-weight: 700; font-size: 0.82rem; color: var(--color-forest);">Completion Rewards:</div>
@@ -2648,11 +2692,9 @@ rest your eyes
     this.showToast('Task Updated 📝', 'Task & calendar synced!', 'info');
   }
 
-  quickFeed() {
-    const berry = (this.store.state.inventory || []).find(i => i.id === 'berry_tart' && i.count > 0);
-    window.petManager.feedPet(berry || { name: 'Warm Mug of Coffee' });
-  }
-
+quickFeed() {
+    window.petManager.feedPet();
+}
   showToast(title, desc, type = 'default') {
     const container = document.getElementById('toast-container');
     if (!container) return;
