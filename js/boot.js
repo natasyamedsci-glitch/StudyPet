@@ -165,8 +165,8 @@
 
   function hideLoadingScreen() {
     if (tipInterval) { clearInterval(tipInterval); tipInterval = null; }
-    if (slowTimer)   { clearTimeout(slowTimer);    slowTimer = null; }
-    if (rafId)       { cancelAnimationFrame(rafId); rafId = null; }
+    if (slowTimer) { clearTimeout(slowTimer); slowTimer = null; }
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     if (!loadingEl) return;
     loadingEl.classList.add('sp-fade-out');
     setTimeout(() => {
@@ -306,8 +306,7 @@
       }
       setProgress(90);
 
-      // 4. Inject magic-cursor.js last (same as original index.html)
-      await injectScript('js/magic-cursor.js');
+      // 4. Magical Cursor is already loaded by index.html
       setProgress(100);
 
       // 5. Enforce minimum 1.2s loading screen display to avoid flicker
