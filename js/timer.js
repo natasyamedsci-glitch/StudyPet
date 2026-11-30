@@ -270,17 +270,22 @@ class StudyTimer {
     }
 
     // Unique session ID and one-time reward tracking per Section 22
+    const now = new Date();
+    const localDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     const sessionObj = {
       id: 'sess_' + Date.now(),
       subject: this.selectedSubject,
       durationMin: durationMin,
-      date: new Date().toISOString().split('T')[0],
+      date: now.toISOString().split('T')[0],
+      localDate: localDate,
+      startedAt: new Date(now.getTime() - durationMin * 60000).toISOString(),
+      endedAt: now.toISOString(),
       mode: this.mode,
       exp: expEarned,
       coins: coinsEarned,
       interruptions: this.interruptions,
       rewardClaimed: true,
-      completedAt: new Date().toISOString()
+      completedAt: now.toISOString()
     };
 
     this.store.state.sessions.unshift(sessionObj);

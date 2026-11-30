@@ -1,0 +1,294 @@
+/**
+ * STUDYPET v2 — Boot / Loading Screen Styles
+ * Covers the app while scripts are injected and cloud data is pulled.
+ * Uses the same design tokens as auth.css.
+ */
+
+/* ── Loading screen wrapper ──────────────────────────────────────────────── */
+.sp-loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 8900;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  background:
+    radial-gradient(ellipse at 20% 55%, rgba(139, 92, 246, 0.14) 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 35%, rgba(217, 70, 239, 0.10) 0%, transparent 50%),
+    linear-gradient(180deg, #591792 0%, #3f3083 25%, #2a2065 55%, #12082a 100%);
+  /* Swap in real background: background-image: url('../assets/img/loading-bg.webp'); */
+  background-size: cover;
+  background-position: center;
+  font-family: 'VT323', 'Pixelify Sans', monospace;
+  overflow: hidden;
+  transition: opacity 0.3s ease;
+}
+.sp-loading-screen.sp-fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ── Floating stars ──────────────────────────────────────────────────────── */
+.sp-loading-star {
+  position: absolute;
+  color: var(--sp-gold, #fbbf24);
+  font-size: 0.7rem;
+  opacity: 0.6;
+  pointer-events: none;
+  animation: sp-twinkle 3s ease-in-out infinite;
+  user-select: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-loading-star { animation: none; opacity: 0.3; }
+}
+
+/* ── Logo area ───────────────────────────────────────────────────────────── */
+.sp-loading-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+.sp-loading-logo-text {
+  font-family: 'Pixelify Sans', 'VT323', monospace;
+  font-size: clamp(2.2rem, 6vw, 3.5rem);
+  font-weight: 800;
+  background: linear-gradient(135deg, #a78bfa 0%, #f9a8d4 50%, #fbbf24 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: 3px;
+}
+.sp-loading-logo-paw {
+  font-size: 2.4rem;
+  filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.8));
+}
+
+/* ── Hero: sleeping cat on books ─────────────────────────────────────────── */
+.sp-loading-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 1.8rem;
+}
+
+.sp-loading-cat {
+  font-size: clamp(5rem, 12vw, 8rem);
+  line-height: 1;
+  animation: sp-breathe-cat 3s ease-in-out infinite;
+  filter: drop-shadow(0 4px 15px rgba(139, 92, 246, 0.4));
+}
+@keyframes sp-breathe-cat {
+  0%, 100% { transform: scaleY(1) translateY(0); }
+  50%       { transform: scaleY(1.02) translateY(-2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-loading-cat { animation: none; }
+}
+
+.sp-loading-zzz-container {
+  position: absolute;
+  top: -0.5rem;
+  right: -0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  pointer-events: none;
+}
+.sp-loading-zzz {
+  color: var(--sp-text-dim, #b8a9e6);
+  font-family: 'VT323', monospace;
+  font-weight: 700;
+  opacity: 0;
+  animation: sp-zzz-rise 3s ease-out infinite;
+}
+.sp-loading-zzz:nth-child(1) { font-size: 1rem;   animation-delay: 0s; }
+.sp-loading-zzz:nth-child(2) { font-size: 1.3rem;  animation-delay: 0.8s; }
+.sp-loading-zzz:nth-child(3) { font-size: 1.7rem;  animation-delay: 1.6s; }
+@keyframes sp-zzz-rise {
+  0%   { opacity: 0; transform: translateY(0) translateX(0); }
+  25%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-36px) translateX(8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-loading-zzz { animation: none; opacity: 0.4; }
+}
+
+/* Orbiting ring around cat */
+.sp-loading-orbit {
+  position: absolute;
+  inset: -12px;
+  border: 2px solid rgba(251, 191, 36, 0.35);
+  border-radius: 50%;
+  animation: sp-rotate 6s linear infinite;
+  pointer-events: none;
+}
+@keyframes sp-rotate { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .sp-loading-orbit { animation: none; }
+}
+
+/* Book stack base */
+.sp-loading-books {
+  font-size: 2.5rem;
+  margin-top: -0.8rem;
+  filter: drop-shadow(0 2px 8px rgba(0,0,0,0.5));
+}
+
+/* ── Progress bar ────────────────────────────────────────────────────────── */
+.sp-progress-container {
+  width: min(380px, 70vw);
+  margin-bottom: 1rem;
+}
+
+.sp-progress-track {
+  position: relative;
+  width: 100%;
+  height: 18px;
+  background: rgba(30, 14, 70, 0.7);
+  border-radius: 999px;
+  border: 1.5px solid rgba(109, 75, 216, 0.5);
+  overflow: visible;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+}
+
+.sp-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #9b73ee 0%, #c759f6 60%, #f4a1d9 100%);
+  transition: width 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  box-shadow: 0 0 10px rgba(199, 89, 246, 0.5);
+  position: relative;
+  min-width: 18px;
+}
+
+/* Paw-print knob at the leading edge */
+.sp-progress-paw {
+  position: absolute;
+  right: -10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.1rem;
+  line-height: 1;
+  filter: drop-shadow(0 0 4px rgba(255,255,255,0.4));
+  pointer-events: none;
+}
+
+/* ── Loading text ────────────────────────────────────────────────────────── */
+.sp-loading-text {
+  font-family: 'Pixelify Sans', 'VT323', monospace;
+  font-size: 1.5rem;
+  color: var(--sp-text, #ede9fe);
+  letter-spacing: 2px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+.sp-loading-text-sparkle {
+  font-size: 1rem;
+  animation: sp-twinkle 1.5s ease-in-out infinite alternate;
+}
+
+/* ── Rotating tip text ───────────────────────────────────────────────────── */
+.sp-loading-tip {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.88rem;
+  color: var(--sp-text-dim, #b8a9e6);
+  text-align: center;
+  max-width: min(360px, 80vw);
+  line-height: 1.5;
+  min-height: 2.8em;
+  transition: opacity 0.4s ease;
+}
+.sp-loading-tip.sp-tip-fade { opacity: 0; }
+
+/* ── Slow-load state ─────────────────────────────────────────────────────── */
+.sp-loading-slow {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+.sp-loading-slow.visible { display: flex; }
+.sp-loading-slow p {
+  font-family: system-ui, sans-serif;
+  font-size: 0.85rem;
+  color: var(--sp-text-dim, #b8a9e6);
+  text-align: center;
+  margin: 0;
+}
+.sp-loading-slow-btns {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.sp-loading-slow-btn {
+  background: rgba(109, 75, 216, 0.3);
+  border: 1px solid rgba(109, 75, 216, 0.6);
+  border-radius: 6px;
+  padding: 0.4rem 1rem;
+  font-family: system-ui, sans-serif;
+  font-size: 0.85rem;
+  color: var(--sp-text, #ede9fe);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.sp-loading-slow-btn:hover { background: rgba(109, 75, 216, 0.5); }
+
+/* ── Left/right scene decorations (loading version) ──────────────────────── */
+.sp-loading-side {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 22%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+  padding: 2rem 0.5rem;
+  pointer-events: none;
+  user-select: none;
+  font-size: 1.8rem;
+  opacity: 0.75;
+}
+.sp-loading-side-left  { left: 0; }
+.sp-loading-side-right { right: 0; }
+
+.sp-side-parchment {
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  border-radius: 4px;
+  padding: 0.5rem 0.6rem;
+  font-family: 'VT323', monospace;
+  font-size: 0.85rem;
+  color: var(--sp-gold, #fbbf24);
+  line-height: 1.4;
+  text-align: center;
+  opacity: 0.8;
+}
+
+/* ── Bottom clouds ────────────────────────────────────────────────────────── */
+.sp-loading-clouds {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background: linear-gradient(to top, rgba(109, 75, 216, 0.15), transparent);
+  pointer-events: none;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .sp-loading-side-left,
+  .sp-loading-side-right { display: none; }
+  .sp-progress-container { width: 85vw; }
+  .sp-loading-logo-text  { font-size: 2rem; }
+}

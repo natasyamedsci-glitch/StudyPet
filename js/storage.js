@@ -4,7 +4,7 @@
  * automatic debounced persistence, and seamless legacy migration.
  */
 
-const STORAGE_KEY = 'studypet-save-v1';
+const STORAGE_KEY = 'studypet-save-v1' + (typeof window !== 'undefined' && window.__STUDYPET_UID ? ':' + window.__STUDYPET_UID : '');
 const LEGACY_STORAGE_KEY = 'STUDYPET_DATA_V2';
 const SAVE_VERSION = 1;
 
